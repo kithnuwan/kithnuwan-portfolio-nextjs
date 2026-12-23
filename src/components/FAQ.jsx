@@ -41,30 +41,15 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-24 relative">
+    <section id="faq" className="band">
       <JsonLd data={schema} />
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="section-num">07 — FAQ</span>
-            <div className="hr-gradient flex-1" />
-          </div>
-          <h2 className="text-4xl sm:text-5xl font-black text-[var(--text-primary)]">
-            Frequently Asked <span className="text-gradient-blue">Questions</span>
-          </h2>
-        </div>
-        <div className="space-y-3">
-          {FAQS.map(({ q, a }) => (
-            <details key={q} className="group glass rounded-xl border border-[var(--border)] px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[var(--text-primary)]">
-                <h3 className="text-base">{q}</h3>
-                <ChevronDown className="h-4 w-4 flex-shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-3 text-[var(--text-secondary)] leading-relaxed">{a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
+      <h2 className="d2 rise mb-9">Common questions</h2>
+      {FAQS.map(({ q, a }) => (
+        <details key={q} className="faq">
+          <summary><h3>{q}</h3><ChevronDown aria-hidden="true" /></summary>
+          <p>{a}</p>
+        </details>
+      ))}
     </section>
   );
 }

@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import { BLOCKS } from '@contentful/rich-text-types';
-import { getAllProjects, getPostBySlug } from '@/lib/contentful';
+import { getAllPosts, getAllProjects, getPostBySlug } from '@/lib/contentful';
+import ProjectGrid from '@/components/ProjectGrid';
+import VoiceLiftDemo from '@/components/VoiceLiftDemo';
+import { noteCard, postTopic, projectCard, readMinutes } from '@/lib/catalog';
 import { tableAndLinkNodes } from '@/components/richTextNodes';
 import { RELATED_PROJECTS } from '@/lib/related';
 import {
@@ -16,24 +19,8 @@ import {
 const richTextOptions = {
   renderNode: {
     // The post title is the page's only H1; demote any H1 written in the CMS body.
-    [BLOCKS.HEADING_1]: (_node, children) => <h2 className="text-4xl font-bold mt-8 mb-4">{children}</h2>,
-    [BLOCKS.HEADING_2]: (_node, children) => <h2 className="text-3xl font-bold mt-6 mb-3">{children}</h2>,
-    [BLOCKS.HEADING_3]: (_node, children) => <h3 className="text-2xl font-bold mt-5 mb-2">{children}</h3>,
-    [BLOCKS.PARAGRAPH]: (_node, children) => <p className="mb-4 text-[var(--text-secondary)]">{children}</p>,
-    [BLOCKS.UL_LIST]: (_node, children) => <ul className="list-disc list-inside mb-4 pl-4">{children}</ul>,
-    [BLOCKS.OL_LIST]: (_node, children) => <ol className="list-decimal list-inside mb-4 pl-4">{children}</ol>,
-    [BLOCKS.LIST_ITEM]: (_node, children) => (
-      <li className="mb-2 text-[var(--text-secondary)]">
-        {Array.isArray(children)
-          ? children.map((child, i) =>
-              child?.type === 'p'
-                ? <span key={i}>{child.props.children}</span>
-                : child
-            )
-          : children}
-      </li>
-    ),
-    [BLOCKS.QUOTE]: (_node, children) => <blockquote className="border-l-4 border-[#00BFFF] pl-4 italic my-4 text-[var(--text-secondary)]">{children}</blockquote>,
+    [BLOCKS.HEADING_1]: (_node, children) => <h2>{children}</h2>,
+    [BLOCKS.LIST_ITEM]: (_node, children) => <li className="[&_p]:mb-0">{children}</li>,
     ...tableAndLinkNodes,
     [BLOCKS.EMBEDDED_ASSET]: (node) => (
       <img
@@ -41,7 +28,6 @@ const richTextOptions = {
         alt={node.data.target.fields.description || node.data.target.fields.title}
         loading="lazy"
         {...imageSize(node.data.target)}
-        className="w-full h-auto rounded-lg my-6"
       />
     ),
   },
@@ -102,7 +88,12 @@ export default async function BlogPostPage({ params }) {
   const allProjects = relatedSlugs.length ? await getAllProjects() : [];
   const related = relatedSlugs
     .map((s) => allProjects.find((p) => p.fields.slug === s))
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(projectCard);
+  const topic = postTopic(post.fields);
+  const summary = post.fields.summary || post.fields.excerpt;
+  const others = (await getAllPosts()).filter((p) => p.fields.slug !== slug).map(noteCard);
+  const next = [...others.filter((n) => n.topic === topic), ...others.filter((n) => n.topic !== topic)].slice(0, 4);
 
   const schema = {
     '@graph': [
@@ -135,74 +126,57 @@ export default async function BlogPostPage({ params }) {
   const fmt = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <article className="max-w-3xl mx-auto py-24 px-4">
+    <article>
       <JsonLd data={schema} />
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[var(--text-secondary)]">
-        <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
-        <span className="mx-2">›</span>
-        <Link href="/blog" className="hover:text-[var(--accent)]">Blog</Link>
-      </nav>
-      <h1 className="text-5xl font-extrabold mb-4 text-[var(--text-primary)]">{title}</h1>
-      <p className="text-[var(--text-secondary)] mb-8">
-        By <Link href="/#about" rel="author" className="text-[var(--text-primary)] hover:text-[var(--accent)]">Kithnuwan Silva</Link>
-        {publishDate && <> · Published <time dateTime={publishDate}>{fmt(publishDate)}</time></>}
-        {updated && <> · Updated <time dateTime={post.sys.updatedAt}>{fmt(post.sys.updatedAt)}</time></>}
-      </p>
+      <header className="page-head">
+        <nav aria-label="Breadcrumb" className="crumbs"><Link href="/">Home</Link> / <Link href="/blog">Field notes</Link></nav>
+        <h1 className="d1 up max-w-[1100px]">{title}</h1>
+        {summary && <p className="up up2 mt-6 max-w-3xl text-xl">{summary}</p>}
+        <p className="up up3 mt-6 text-[var(--text-secondary)]">
+          By <Link href="/#about" rel="author" className="text-[var(--text-primary)] hover:text-[var(--accent)]">Kithnuwan Silva</Link>
+          {publishDate && <>, <time dateTime={publishDate}>{fmt(publishDate)}</time></>}
+          {updated && <> (updated <time dateTime={post.sys.updatedAt}>{fmt(post.sys.updatedAt)}</time>)</>}
+          <span className="block">{topic}, {readMinutes(contentText)} min read</span>
+        </p>
+      </header>
       {image && (
-        <img
-          src={image}
-          alt={heroImage.fields.description || title}
-          fetchPriority="high"
-          {...imageSize(heroImage)}
-          className="w-full h-auto aspect-video object-cover rounded-xl mb-8"
-        />
+        <div className="wide-pic zoom">
+          <img src={image} alt={heroImage.fields.description || title} fetchPriority="high" {...imageSize(heroImage)} />
+        </div>
       )}
-      <div className="prose prose-invert max-w-none">
-        {documentToReactComponents(contentText, richTextOptions)}
+      <div className="paper band">
+        <div className="reading">
+          {slug === 'what-is-voice-lift-system' && <VoiceLiftDemo headingLevel="h2" />}
+          {documentToReactComponents(contentText, richTextOptions)}
+          <aside aria-label="About the author" className="flex gap-5 items-center border-t border-[var(--border)] !mt-14 pt-7">
+            <img src="/assets/images/hero-portrait.webp" alt="" className="!w-16 !h-16 !rounded-full object-cover object-top flex-none bg-[#17373c]" />
+            <p className="text-base">
+              <strong>Kithnuwan Silva</strong> is Head of System Integrations at Anscom Limited, with 20+ years designing AV, broadcast and unified
+              communications systems across Sri Lanka. CCNA, Dante Level 2.
+            </p>
+          </aside>
+        </div>
       </div>
       {related.length > 0 && (
-        <section aria-label="Related projects" className="mt-12">
-          <h2 className="text-2xl font-bold mb-4 text-[var(--text-primary)]">Related projects</h2>
-          <ul className="grid sm:grid-cols-3 gap-4">
-            {related.map((p) => (
-              <li key={p.sys.id}>
-                <Link href={slugPath('/projects', p.fields.slug)} className="block rounded-xl border border-[var(--border)] overflow-hidden hover:border-[var(--accent)] transition-colors">
-                  {p.fields.heroImage && (
-                    <img
-                      src={imageUrl(p.fields.heroImage, 480)}
-                      alt={p.fields.title}
-                      loading="lazy"
-                      className="w-full aspect-video object-cover"
-                    />
-                  )}
-                  <span className="block p-3 text-sm font-semibold text-[var(--text-primary)]">{p.fields.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section className="band">
+          <h2 className="d2 rise mb-9">See it in real rooms</h2>
+          <ProjectGrid projects={related} headingLevel="h3" showTags={false} />
         </section>
       )}
-      <aside aria-label="About the author" className="mt-12 flex gap-4 items-center rounded-2xl border border-[var(--border)] p-5">
-        <img
-          src="/assets/images/hero-portrait.webp"
-          alt="Kithnuwan Silva"
-          width={64}
-          height={64}
-          className="h-16 w-16 rounded-full object-cover object-top flex-shrink-0"
-        />
-        <div>
-          <p className="font-semibold text-[var(--text-primary)]">Kithnuwan Silva</p>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Senior AV &amp; Broadcast Systems Consultant and Head of System Integrations at Anscom Limited.
-            20+ years designing AV, broadcast and unified communications systems across Sri Lanka. CCNA, Dante Level 2.
-          </p>
-          <p className="mt-2 text-sm">
-            <Link href="/projects" className="text-[var(--accent)] hover:underline">See projects</Link>
-            <span className="mx-2 text-[var(--text-secondary)]">·</span>
-            <Link href="/#contact" className="text-[var(--accent)] hover:underline">Get in touch</Link>
-          </p>
+      <section className="band band-panel split">
+        <div className="rise">
+          <h2 className="d2">Read next</h2>
+          <Link href="/blog" className="cta-line mt-7">See all field notes</Link>
         </div>
-      </aside>
+        <div>
+          {next.map((n) => (
+            <Link key={n.id} href={n.href} className="row row-note">
+              <strong>{n.title}</strong>
+              <span>{n.topic}, {n.minutes} min read</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }

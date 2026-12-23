@@ -5,7 +5,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import { BLOCKS } from '@contentful/rich-text-types';
-import { getProjectBySlug } from '@/lib/contentful';
+import { getAllPosts, getAllProjects, getProjectBySlug } from '@/lib/contentful';
+import ProjectGrid from '@/components/ProjectGrid';
+import { byNewest, noteCard, projectCard, projectType } from '@/lib/catalog';
+import { PROJECT_FACTS } from '@/lib/featured';
+import { articlesForProject } from '@/lib/related';
+import { tagPath } from '@/lib/tags';
 import { tableAndLinkNodes } from '@/components/richTextNodes';
 import {
   SITE_URL, PERSON_ID, JsonLd, assetUrl, breadcrumbJsonLd, describeAsset, imageSize, imageUrl,
@@ -13,13 +18,13 @@ import {
 } from '@/lib/seo';
 import { solutionForTags } from '@/lib/solutions';
 
-const h2 = (_node, children) => <h2 className="text-3xl font-bold mt-6 mb-3">{children}</h2>;
-const h3 = (_node, children) => <h3 className="text-2xl font-bold mt-5 mb-2">{children}</h3>;
+const h2 = (_node, children) => <h2>{children}</h2>;
+const h3 = (_node, children) => <h3>{children}</h3>;
 
 const baseNodes = {
-  [BLOCKS.PARAGRAPH]: (_node, children) => <p className="mb-4">{children}</p>,
-  [BLOCKS.UL_LIST]: (_node, children) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
-  [BLOCKS.OL_LIST]: (_node, children) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
+  [BLOCKS.PARAGRAPH]: (_node, children) => <p>{children}</p>,
+  [BLOCKS.UL_LIST]: (_node, children) => <ul>{children}</ul>,
+  [BLOCKS.OL_LIST]: (_node, children) => <ol>{children}</ol>,
   [BLOCKS.LIST_ITEM]: (_node, children) => <li className="[&_p]:mb-0">{children}</li>,
   ...tableAndLinkNodes,
   [BLOCKS.EMBEDDED_ASSET]: (node) => {
@@ -33,10 +38,10 @@ const baseNodes = {
         controls
         playsInline
         preload="metadata"
-        className="w-full rounded-lg my-6 bg-black"
+       
       />
     ) : (
-      <img src={imageUrl(asset)} alt={label} loading="lazy" {...imageSize(asset)} className="w-full h-auto rounded-lg my-6" />
+      <img src={imageUrl(asset)} alt={label} loading="lazy" {...imageSize(asset)} />
     );
   },
 };
@@ -96,10 +101,22 @@ export default async function ProjectPage({ params }) {
   const project = await getProjectBySlug(decodeSlug(params.slug));
   if (!project) notFound();
 
-  const { title, slug, heroImage, detailedContent, gallery, client, year, tags } = project.fields;
+  const { title, slug, summary, heroImage, detailedContent, gallery, client, year, tags } = project.fields;
   const solution = solutionForTags(tags);
   const path = slugPath('/projects', slug);
   const image = imageUrl(heroImage);
+
+  const type = projectType(project.fields);
+  const facts = PROJECT_FACTS[slug];
+  // Many short write-ups open with their own summary; don't print it twice.
+  const flat = (t) => (t || '').replace(/\s+/g, ' ').trim();
+  const lead = flat(richTextToPlain(detailedContent)).startsWith(flat(summary)) ? null : summary;
+  const [allProjects, allPosts] = await Promise.all([getAllProjects(), getAllPosts()]);
+  const noteSlugs = articlesForProject(slug);
+  const notes = allPosts.filter((p) => noteSlugs.includes(p.fields.slug)).slice(0, 4).map(noteCard);
+  // Same kind of project first, then the newest of the rest.
+  const others = byNewest(allProjects).filter((p) => p.fields.slug !== slug).map(projectCard);
+  const more = [...others.filter((p) => p.type === type), ...others.filter((p) => p.type !== type)].slice(0, 3);
 
   const schema = {
     '@graph': [
@@ -128,74 +145,79 @@ export default async function ProjectPage({ params }) {
   };
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 py-24">
+    <article>
       <JsonLd data={schema} />
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[#8892B0]">
-        <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
-        <span className="mx-2">›</span>
-        <Link href="/projects" className="hover:text-[var(--accent)]">Projects</Link>
-      </nav>
-      <h1 className="text-5xl font-extrabold mb-4 text-[#E6F1FF]">{title}</h1>
-      {(client || year) && (
-        <p className="mb-8 text-sm text-[#8892B0]">
-          {client && <span>Client: <span className="text-[#E6F1FF]">{client}</span></span>}
-          {client && year && <span className="mx-2">·</span>}
-          {year && <span>Year: <span className="text-[#E6F1FF]">{year}</span></span>}
-        </p>
-      )}
+      <header className="page-head">
+        <nav aria-label="Breadcrumb" className="crumbs"><Link href="/">Home</Link> / <Link href="/projects">Projects</Link></nav>
+        <h1 className="d1 up max-w-[1050px]">{title}</h1>
+        {lead && <p className="up up2 mt-6 max-w-2xl text-xl">{lead}</p>}
+      </header>
       {image && (
-        <img
-          src={image}
-          alt={heroImage.fields.description || title}
-          fetchPriority="high"
-          {...imageSize(heroImage)}
-          className="w-full h-auto aspect-video object-cover rounded-xl mb-8"
-        />
+        <div className="wide-pic zoom">
+          <img src={image} alt={heroImage.fields.description || title} fetchPriority="high" {...imageSize(heroImage)} />
+        </div>
       )}
-      <div className="prose prose-invert max-w-none text-[#8892B0]">
-        {documentToReactComponents(detailedContent, richTextOptions(detailedContent))}
+      <dl className="facts">
+        {(facts || [['Client', client], ['Year', year], ['Type', type]].filter(([, v]) => v).map(([k, v]) => [v, k])).map(([value, label]) => (
+          <div key={label} className="flex flex-col-reverse justify-end gap-1">
+            <dt>{label}</dt>
+            <dd className={facts ? 'num' : undefined}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="paper band">
+        <div className="reading">
+          {facts && (client || year) && <p>{[client, year].filter(Boolean).join(', ')}</p>}
+          {documentToReactComponents(detailedContent, richTextOptions(detailedContent))}
+          {tags?.length > 0 && (
+            <p className="card-tags">{tags.map((t) => <Link key={t} href={tagPath(t)}>{t}</Link>)}</p>
+          )}
+        </div>
       </div>
-      {gallery && (
-        <div className="mt-12">
-          <h2 className="text-3xl font-bold mb-6 text-[#E6F1FF]">Gallery</h2>
-          <div className="grid grid-cols-2 gap-4">
-            {gallery.map((asset, i) =>
+      {gallery?.length > 0 && (
+        <section className="band">
+          <h2 className="d2 rise mb-9">Photos</h2>
+          <div className="gallery">
+            {gallery.filter((a) => a?.fields?.file).map((asset, i) =>
               asset.fields.file.contentType?.startsWith('video/') ? (
-                <video
-                  key={asset.sys.id}
-                  src={assetUrl(asset)}
-                  title={describeAsset(asset, title, i)}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="col-span-2 w-full rounded-lg bg-black"
-                />
+                <video key={asset.sys.id} src={assetUrl(asset)} title={describeAsset(asset, title, i)} controls playsInline preload="metadata" />
               ) : (
-                <img
-                  key={asset.sys.id}
-                  src={imageUrl(asset, 1000)}
-                  alt={describeAsset(asset, title, i)}
-                  loading="lazy"
-                  {...imageSize(asset, 1000)}
-                  className="w-full h-auto rounded-lg"
-                />
+                <a key={asset.sys.id} href={imageUrl(asset, 2000)} target="_blank" rel="noopener noreferrer" className="zoom block overflow-hidden rounded-lg">
+                  <img src={imageUrl(asset, 1000)} alt={describeAsset(asset, title, i)} loading="lazy" {...imageSize(asset, 1000)} />
+                </a>
               )
             )}
           </div>
-        </div>
+        </section>
       )}
-      {solution && (
-        <p className="mt-12 text-[#8892B0]">
-          More on this kind of work:{' '}
-          <Link href={`/solutions/${solution.slug}`} className="text-[var(--accent)] hover:underline">
-            {solution.name} in Sri Lanka →
-          </Link>
-        </p>
+      {(notes.length > 0 || solution) && (
+        <section className="band band-panel split">
+          <h2 className="d2 rise">What this job can teach you</h2>
+          <div>
+            {notes.map((n) => (
+              <Link key={n.id} href={n.href} className="row row-note">
+                <strong>{n.title}</strong>
+                <span>{n.topic}, {n.minutes} min read</span>
+              </Link>
+            ))}
+            {solution && (
+              <Link href={`/solutions/${solution.slug}`} className="row row-note">
+                <strong>{solution.name} in Sri Lanka</strong>
+                <span>What a project like this includes</span>
+              </Link>
+            )}
+          </div>
+        </section>
       )}
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/projects" className="btn-outline inline-flex">← All projects</Link>
-        <Link href="/#contact" className="btn-primary inline-flex">Discuss a similar project</Link>
-      </div>
+      {more.length > 0 && (
+        <section className="band">
+          <div className="band-head">
+            <h2 className="d2">More projects</h2>
+            <Link href="/projects" className="cta-line">See all projects</Link>
+          </div>
+          <ProjectGrid projects={more} headingLevel="h3" showTags={false} />
+        </section>
+      )}
     </article>
   );
 }

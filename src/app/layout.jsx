@@ -1,11 +1,17 @@
 import Script from 'next/script';
 import './globals.css';
+import { Inter, Schibsted_Grotesk } from 'next/font/google';
+import Curtain from '@/components/Curtain';
 import Nav from '@/components/Nav';
+import SiteFooter from '@/components/SiteFooter';
 import FloatingCTA from '@/components/FloatingCTA';
 import { Analytics } from "@vercel/analytics/next";
 
 import { SITE_URL, PERSON_ID, DEFAULT_OG_IMAGE } from '@/lib/seo';
 import { SOLUTIONS } from '@/lib/solutions';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const display = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-display' });
 
 // Site-wide defaults only. Each route sets its own canonical, title,
 // description and Open Graph in its own metadata / generateMetadata.
@@ -137,15 +143,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className={`dark ${inter.variable} ${display.variable}`}>
       <head>
-        {/* No-flash theme script — runs before CSS paints */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme')||'signal-blue';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
-          }}
-        />
-        <meta name="theme-color" content="#0A1A2F" />
+        <meta name="theme-color" content="#0f272b" />
         {/* Project and blog images are served from Contentful's image CDN */}
         <link rel="preconnect" href="https://images.ctfassets.net" crossOrigin="" />
         <link rel="dns-prefetch" href="https://images.ctfassets.net" />
@@ -155,8 +155,10 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="antialiased">
+        <Curtain />
         <Nav />
         {children}
+        <SiteFooter />
         <FloatingCTA />
         <Analytics />
         <Script

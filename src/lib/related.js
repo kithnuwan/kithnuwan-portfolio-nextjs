@@ -74,3 +74,7 @@ export const RELATED_PROJECTS = {
     'commercial-bank-boardroom',
   ],
 };
+
+// The reverse lookup: article slugs that use this project as an example.
+export const articlesForProject = (projectSlug) =>
+  Object.keys(RELATED_PROJECTS).filter((post) => RELATED_PROJECTS[post].includes(projectSlug));

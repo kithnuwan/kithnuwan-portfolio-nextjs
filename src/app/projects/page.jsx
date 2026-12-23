@@ -1,10 +1,12 @@
 export const dynamic = 'force-dynamic';
 
 import { permanentRedirect } from 'next/navigation';
-import ProjectGrid from '@/components/ProjectGrid';
+import Link from 'next/link';
+import ProjectBrowser from '@/components/ProjectBrowser';
+import { byNewest, projectCard } from '@/lib/catalog';
 import { getAllProjects } from '@/lib/contentful';
 import { SITE_URL, JsonLd, breadcrumbJsonLd, slugPath } from '@/lib/seo';
-import { tagPath } from '@/lib/tags';
+import { collectTags, tagPath } from '@/lib/tags';
 
 const DESCRIPTION = 'AV, broadcast and unified communications projects across Sri Lanka: Parliament broadcast systems, Teams Rooms, boardrooms, auditoriums, OB vans and classrooms.';
 
@@ -52,11 +54,21 @@ export default async function AllProjectsPage({ searchParams }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <>
       <JsonLd data={schema} />
-      <h1 className="text-4xl font-bold mb-4 text-[var(--text-primary)]">All Projects</h1>
-      <p className="mb-8 max-w-3xl text-[var(--text-secondary)]">{DESCRIPTION}</p>
-      <ProjectGrid projects={projects} />
-    </div>
+      <header className="page-head">
+        <h1 className="d1 up">Projects</h1>
+        <p className="up up2 mt-5 max-w-2xl text-xl">{DESCRIPTION}</p>
+      </header>
+      <section className="px-[var(--pad)] pb-[var(--band)]">
+        <ProjectBrowser projects={byNewest(projects).map(projectCard)} />
+      </section>
+      <section className="band band-panel">
+        <h2 className="d3 mb-6">Browse by tag</h2>
+        <div className="chips">
+          {collectTags(projects).map((t) => <Link key={t.slug} href={`/projects/tag/${t.slug}`} className="chip">{t.name}</Link>)}
+        </div>
+      </section>
+    </>
   );
 }

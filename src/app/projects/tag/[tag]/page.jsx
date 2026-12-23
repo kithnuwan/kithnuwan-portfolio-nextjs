@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProjectGrid from '@/components/ProjectGrid';
+import { byNewest, projectCard } from '@/lib/catalog';
 import { getAllProjects } from '@/lib/contentful';
 import { SITE_URL, JsonLd, breadcrumbJsonLd, pageTitle, slugPath } from '@/lib/seo';
 import { collectTags, projectsWithTag } from '@/lib/tags';
@@ -73,22 +74,24 @@ export default async function TagPage({ params }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <>
       <JsonLd data={schema} />
-      <h1 className="text-4xl font-bold mb-4 text-[var(--text-primary)]">{tag.name} Projects</h1>
-      <p className="mb-8 max-w-3xl text-[var(--text-secondary)]">
-        {describe(tag.name, projects.length)}
-        {solution && (
-          <>
-            {' '}See also{' '}
-            <Link href={`/solutions/${solution.slug}`} className="text-[var(--accent)] hover:underline">
-              {solution.name}
-            </Link>
-            .
-          </>
-        )}
-      </p>
-      <ProjectGrid projects={projects} />
-    </div>
+      <header className="page-head">
+        <nav aria-label="Breadcrumb" className="crumbs"><Link href="/">Home</Link> / <Link href="/projects">Projects</Link></nav>
+        <h1 className="d1 up">{tag.name} projects</h1>
+        <p className="up up2 mt-5 max-w-2xl text-xl">
+          {describe(tag.name, projects.length)}
+          {solution && (
+            <>
+              {' '}See also{' '}
+              <Link href={`/solutions/${solution.slug}`} className="underline underline-offset-4 hover:text-[var(--accent)]">{solution.name}</Link>.
+            </>
+          )}
+        </p>
+      </header>
+      <section className="px-[var(--pad)] pb-[var(--band)]">
+        <ProjectGrid projects={byNewest(projects).map(projectCard)} />
+      </section>
+    </>
   );
 }
