@@ -30,14 +30,21 @@ export default function ContactForm() {
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <label>Name<input name="name" required autoComplete="name" /></label>
-      <label>Company (optional)<input name="company" autoComplete="organization" /></label>
       <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-      <label>Budget in USD (optional)<input name="budget" placeholder="25,000 to 80,000" /></label>
-      <label className="sm:col-span-2">Project type
+      <label>Company (optional)<input name="company" autoComplete="organization" /></label>
+      <label>Room type
         <select name="type">{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
       </label>
+      <label>Number of seats (optional)<input name="seats" placeholder="14 seats, 3 rooms" /></label>
+      <label>Target date (optional)<input name="target_date" placeholder="March 2027" /></label>
+      <div className="sm:col-span-2 grid grid-cols-[96px_1fr] gap-4">
+        <label>Currency
+          <select name="budget_currency"><option>LKR</option><option>USD</option></select>
+        </label>
+        <label>Budget (optional)<input name="budget" inputMode="numeric" /></label>
+      </div>
       <label className="sm:col-span-2">Message
-        <textarea name="message" required rows={4} placeholder="Room type, number of seats and target date" />
+        <textarea name="message" required rows={4} placeholder="What will people do in the room, and what is not working today?" />
       </label>
       <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
         <button type="submit" className="cta" disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send enquiry'}</button>

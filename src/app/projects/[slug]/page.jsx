@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export async function generateStaticParams() { return []; }
 
 import Link from 'next/link';
+import { SEO_TITLES } from '@/lib/seoTitles';
 import { notFound } from 'next/navigation';
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import { BLOCKS } from '@contentful/rich-text-types';
@@ -10,10 +11,10 @@ import ProjectGrid from '@/components/ProjectGrid';
 import { byNewest, noteCard, projectCard, projectType } from '@/lib/catalog';
 import { PROJECT_FACTS, PROJECT_VIDEOS } from '@/lib/featured';
 import { articlesForProject } from '@/lib/related';
-import { tagPath } from '@/lib/tags';
+import { mergedTags } from '@/lib/tags';
 import { tableAndLinkNodes } from '@/components/richTextNodes';
 import {
-  SITE_URL, PERSON_ID, JsonLd, assetUrl, breadcrumbJsonLd, describeAsset, imageSize, imageUrl,
+  SITE_URL, PERSON_ID, JsonLd, assetUrl, breadcrumbJsonLd, describeAsset, imageSize, imageSrcSet, imageUrl,
   pageTitle, richTextToPlain, slugPath, toDescription,
 } from '@/lib/seo';
 import { solutionForTags } from '@/lib/solutions';
@@ -77,7 +78,7 @@ export async function generateMetadata({ params }) {
   const image = imageUrl(heroImage, 1200);
 
   return {
-    title: pageTitle(title),
+    title: pageTitle(SEO_TITLES[slug] || title),
     description,
     alternates: { canonical: path },
     openGraph: {
@@ -155,7 +156,7 @@ export default async function ProjectPage({ params }) {
       </header>
       {image && (
         <div className="wide-pic zoom">
-          <img src={image} alt={heroImage.fields.description || title} fetchPriority="high" {...imageSize(heroImage)} />
+          <img src={image} alt={heroImage.fields.description || title} srcSet={imageSrcSet(heroImage, [640, 1080, 1600])} sizes="100vw" fetchPriority="high" {...imageSize(heroImage)} />
         </div>
       )}
       <dl className="facts">
@@ -181,7 +182,7 @@ export default async function ProjectPage({ params }) {
             />
           )}
           {tags?.length > 0 && (
-            <p className="card-tags">{tags.map((t) => <Link key={t} href={tagPath(t)}>{t}</Link>)}</p>
+            <p className="card-tags">{mergedTags(tags).map((t) => <Link key={t.slug} href={`/projects/tag/${t.slug}`}>{t.name}</Link>)}</p>
           )}
         </div>
       </div>
@@ -194,7 +195,7 @@ export default async function ProjectPage({ params }) {
                 <video key={asset.sys.id} src={assetUrl(asset)} title={describeAsset(asset, title, i)} controls playsInline preload="metadata" />
               ) : (
                 <a key={asset.sys.id} href={imageUrl(asset, 2000)} target="_blank" rel="noopener noreferrer" className="zoom block overflow-hidden rounded-lg">
-                  <img src={imageUrl(asset, 1000)} alt={describeAsset(asset, title, i)} loading="lazy" {...imageSize(asset, 1000)} />
+                  <img src={imageUrl(asset, 1000)} srcSet={imageSrcSet(asset, [400, 700, 1000])} sizes="(max-width: 760px) 90vw, 400px" alt={describeAsset(asset, title, i)} loading="lazy" {...imageSize(asset, 1000)} />
                 </a>
               )
             )}

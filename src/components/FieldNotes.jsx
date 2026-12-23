@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import FilterChips from '@/components/FilterChips';
-import { TOPICS } from '@/lib/catalog';
+import { CARD_SIZES, TOPICS } from '@/lib/catalog';
 
 const FIRST = 6;
 
@@ -31,7 +31,7 @@ export default function FieldNotes({ notes, layout = 'rows' }) {
           <article key={topic + n.id} className="card show">
             {n.image && (
               <Link href={n.href} className="card-pic zoom" tabIndex={-1} aria-hidden="true">
-                <img src={n.image} alt={n.title} loading="lazy" />
+                <img src={n.image} srcSet={n.srcSet} sizes={CARD_SIZES} alt={n.title} loading="lazy" />
               </Link>
             )}
             <h2><Link href={n.href}>{n.title}</Link></h2>

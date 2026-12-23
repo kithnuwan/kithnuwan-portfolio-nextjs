@@ -48,7 +48,7 @@ export const SOLUTIONS = [
       },
       {
         q: 'How large a rollout can you handle?',
-        a: 'Delivered projects include 19 meeting rooms with a paperless conference system at People\'s Bank Tower, 23 Teams Rooms for Unilever Sri Lanka and 10 Teams rooms at MAS Intimate HQ, Ratmalana, as well as single executive boardrooms.',
+        a: 'Delivered projects include 19 meeting rooms with a paperless conference system at People\'s Bank Tower, 23 Teams Rooms for Unilever Sri Lanka and 10 Teams rooms at MAS Intimates HQ, Ratmalana, as well as single executive boardrooms.',
       },
       {
         q: 'Which brands do you work with?',
@@ -112,7 +112,7 @@ export const SOLUTIONS = [
     slug: 'av-integration',
     name: 'AV Integration: Video Walls, Auditoriums & Classrooms',
     h1: 'AV Integration in Sri Lanka: Video Walls, Auditoriums, Smart Classrooms & Conference Systems',
-    title: 'AV Integration: Video Walls, Auditoriums & Smart Classrooms in Sri Lanka',
+    title: 'AV Integration: Video Walls, Auditoriums & Classrooms',
     description:
       'Video walls, AV over IP, auditorium voice lift, smart classrooms, conference halls and court AV in Sri Lanka, for government, universities and enterprises.',
     tags: ['audio visual', 'av', 'av over ip', 'education', 'audio conference', 'projection mapping', 'av innovation'],

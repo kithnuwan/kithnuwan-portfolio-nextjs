@@ -44,6 +44,13 @@ export function imageUrl(asset, width = 1600) {
   return `${url}?w=${width}&fm=webp&q=75`;
 }
 
+// The same image at several widths, so phones download small versions.
+export function imageSrcSet(asset, widths) {
+  const url = assetUrl(asset);
+  if (!url || imageUrl(asset) === url) return undefined;
+  return widths.map((w) => `${imageUrl(asset, w)} ${w}w`).join(', ');
+}
+
 // Intrinsic size of an image asset scaled to the width it is requested at, for width/height attributes.
 export function imageSize(asset, width = 1600) {
   const img = asset?.fields?.file?.details?.image;

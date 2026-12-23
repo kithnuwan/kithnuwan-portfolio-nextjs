@@ -1,12 +1,12 @@
 export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import ProjectGrid from '@/components/ProjectGrid';
 import { byNewest, projectCard } from '@/lib/catalog';
 import { getAllProjects } from '@/lib/contentful';
 import { SITE_URL, JsonLd, breadcrumbJsonLd, pageTitle, slugPath } from '@/lib/seo';
-import { collectTags, projectsWithTag } from '@/lib/tags';
+import { collectTags, projectsWithTag, tagPath, tagSlug } from '@/lib/tags';
 import { solutionForTags } from '@/lib/solutions';
 
 async function loadTag(slug) {
@@ -39,6 +39,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function TagPage({ params }) {
+  // Tags merged into a broader one keep their old links working.
+  if (tagSlug(params.tag) !== params.tag) permanentRedirect(tagPath(params.tag));
   const data = await loadTag(params.tag);
   if (!data) notFound();
   const { tag, projects } = data;

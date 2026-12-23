@@ -10,12 +10,23 @@ async function getClient() {
   return createClient({ space, accessToken });
 }
 
+// Company and brand names misspelt in some Contentful entries, corrected wherever they appear.
+const NAME_FIXES = [[/\bHudly\b/g, 'Huddly'], [/\bMAS Intimate\b/g, 'MAS Intimates']];
+
+function tidyNames(value, seen = new WeakSet()) {
+  if (typeof value === 'string') return NAME_FIXES.reduce((s, [bad, good]) => s.replace(bad, good), value);
+  if (!value || typeof value !== 'object' || seen.has(value)) return value;
+  seen.add(value); // linked entries can point back at each other
+  Object.keys(value).forEach((k) => { value[k] = tidyNames(value[k], seen); });
+  return value;
+}
+
 async function entries(query) {
   try {
     const client = await getClient();
     if (!client) return [];
     const res = await client.getEntries(query);
-    return res.items || [];
+    return tidyNames(res.items || []);
   } catch {
     return [];
   }

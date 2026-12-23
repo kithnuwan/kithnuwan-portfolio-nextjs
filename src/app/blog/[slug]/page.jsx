@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export async function generateStaticParams() { return []; }
 
 import Link from 'next/link';
+import { SEO_TITLES } from '@/lib/seoTitles';
 import { notFound } from 'next/navigation';
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import { BLOCKS } from '@contentful/rich-text-types';
@@ -12,7 +13,7 @@ import { noteCard, postTopic, projectCard, readMinutes } from '@/lib/catalog';
 import { tableAndLinkNodes } from '@/components/richTextNodes';
 import { RELATED_PROJECTS } from '@/lib/related';
 import {
-  SITE_URL, PERSON_ID, DEFAULT_OG_IMAGE, JsonLd, breadcrumbJsonLd, imageSize, imageUrl,
+  SITE_URL, PERSON_ID, DEFAULT_OG_IMAGE, JsonLd, breadcrumbJsonLd, imageSize, imageSrcSet, imageUrl,
   pageTitle, richTextToPlain, slugPath, toDescription,
 } from '@/lib/seo';
 
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }) {
   const image = imageUrl(heroImage, 1200);
 
   return {
-    title: pageTitle(title),
+    title: pageTitle(SEO_TITLES[slug] || title),
     description,
     alternates: { canonical: path },
     openGraph: {
@@ -141,7 +142,7 @@ export default async function BlogPostPage({ params }) {
       </header>
       {image && (
         <div className="wide-pic zoom">
-          <img src={image} alt={heroImage.fields.description || title} fetchPriority="high" {...imageSize(heroImage)} />
+          <img src={image} alt={heroImage.fields.description || title} srcSet={imageSrcSet(heroImage, [640, 1080, 1600])} sizes="100vw" fetchPriority="high" {...imageSize(heroImage)} />
         </div>
       )}
       <div className="paper band">

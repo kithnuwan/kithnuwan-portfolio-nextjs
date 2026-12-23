@@ -83,7 +83,7 @@ export default async function SolutionPage({ params }) {
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav aria-label="Breadcrumb" className="text-xs text-[var(--text-secondary)] mb-6">
+      <nav aria-label="Breadcrumb" className="text-[15px] text-[var(--text-secondary)] mb-6">
         <Link href="/" className="hover:text-[var(--text-primary)]">Home</Link> /{' '}
         <Link href="/solutions" className="hover:text-[var(--text-primary)]">Solutions</Link> /{' '}
         <span className="text-[var(--text-primary)]">{s.name}</span>
@@ -103,7 +103,7 @@ export default async function SolutionPage({ params }) {
           <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-4">{sec.heading}</h2>
           <ul className="grid sm:grid-cols-2 gap-3">
             {sec.points.map((pt) => (
-              <li key={pt} className="glass rounded-xl p-4 text-sm text-[var(--text-secondary)] leading-relaxed">{pt}</li>
+              <li key={pt} className="glass rounded-xl p-4 text-base text-[var(--text-secondary)] leading-relaxed">{pt}</li>
             ))}
           </ul>
         </section>
@@ -124,11 +124,11 @@ export default async function SolutionPage({ params }) {
                   />
                 )}
                 <div className="p-4">
-                  <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] mb-1">
+                  <div className="flex items-center gap-2 text-[15px] text-[var(--text-secondary)] mb-1">
                     <Building2 className="h-3 w-3 text-[var(--accent)]" />
                     {p.fields.client}{p.fields.year ? ` · ${p.fields.year}` : ''}
                   </div>
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">{p.fields.title}</h3>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">{p.fields.title}</h3>
                 </div>
               </Link>
             ))}
@@ -144,7 +144,7 @@ export default async function SolutionPage({ params }) {
           {s.faqs.map((f) => (
             <details key={f.q} className="glass rounded-xl p-5 group" open>
               <summary className="font-semibold text-[var(--text-primary)] cursor-pointer">{f.q}</summary>
-              <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">{f.a}</p>
+              <p className="mt-3 text-base text-[var(--text-secondary)] leading-relaxed">{f.a}</p>
             </details>
           ))}
         </div>

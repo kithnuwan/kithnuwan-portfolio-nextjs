@@ -1,6 +1,10 @@
 // Plain-language groupings used by the project and article filters, worked out from the
 // Contentful entries so new ones are sorted without extra CMS fields.
-import { richTextToPlain, slugPath, imageUrl, toDescription } from '@/lib/seo';
+import { mergedTags } from '@/lib/tags';
+import { imageSrcSet, richTextToPlain, slugPath, imageUrl, toDescription } from '@/lib/seo';
+
+const CARD_WIDTHS = [400, 600, 800];
+export const CARD_SIZES = '(max-width: 760px) 90vw, 400px';
 
 export const PROJECT_TYPES = ['Meeting rooms', 'Broadcast', 'Halls and classrooms', 'Video walls', 'Courts'];
 
@@ -28,9 +32,11 @@ export const projectCard = (p) => ({
   client: p.fields.client || '',
   year: p.fields.year ? String(p.fields.year) : '',
   summary: toDescription(p.fields.summary || '', 140),
-  tags: p.fields.tags || [],
+  tags: mergedTags(p.fields.tags),
+  keywords: (p.fields.tags || []).join(' '),
   type: projectType(p.fields),
   image: imageUrl(p.fields.heroImage, 800) || null,
+  srcSet: imageSrcSet(p.fields.heroImage, CARD_WIDTHS),
 });
 
 export const TOPICS = ['Audio', 'Video', 'Meeting rooms', 'Planning', 'Case studies'];
@@ -65,5 +71,6 @@ export const noteCard = (p) => ({
     170
   ),
   tags: p.fields.tags || [],
-  image: imageUrl(p.fields.heroImage, 640) || null,
+  image: imageUrl(p.fields.heroImage, 800) || null,
+  srcSet: imageSrcSet(p.fields.heroImage, CARD_WIDTHS),
 });
