@@ -24,3 +24,9 @@ export const PROJECT_FACTS = {
     ['1', 'touch panel'],
   ],
 };
+
+// YouTube walkthroughs shown on a case study, by project slug.
+export const PROJECT_VIDEOS = {
+  'mas-digital-product-creation-centre': { id: 'be6J3gtlmtQ' },
+  'peoples-bank-tower': { id: 'gMEkoTwvSf4', portrait: true },
+};

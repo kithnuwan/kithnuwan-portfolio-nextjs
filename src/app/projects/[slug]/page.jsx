@@ -8,7 +8,7 @@ import { BLOCKS } from '@contentful/rich-text-types';
 import { getAllPosts, getAllProjects, getProjectBySlug } from '@/lib/contentful';
 import ProjectGrid from '@/components/ProjectGrid';
 import { byNewest, noteCard, projectCard, projectType } from '@/lib/catalog';
-import { PROJECT_FACTS } from '@/lib/featured';
+import { PROJECT_FACTS, PROJECT_VIDEOS } from '@/lib/featured';
 import { articlesForProject } from '@/lib/related';
 import { tagPath } from '@/lib/tags';
 import { tableAndLinkNodes } from '@/components/richTextNodes';
@@ -108,6 +108,7 @@ export default async function ProjectPage({ params }) {
 
   const type = projectType(project.fields);
   const facts = PROJECT_FACTS[slug];
+  const video = PROJECT_VIDEOS[slug];
   // Many short write-ups open with their own summary; don't print it twice.
   const flat = (t) => (t || '').replace(/\s+/g, ' ').trim();
   const lead = flat(richTextToPlain(detailedContent)).startsWith(flat(summary)) ? null : summary;
@@ -169,6 +170,16 @@ export default async function ProjectPage({ params }) {
         <div className="reading">
           {facts && (client || year) && <p>{[client, year].filter(Boolean).join(', ')}</p>}
           {documentToReactComponents(detailedContent, richTextOptions(detailedContent))}
+          {video && (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${video.id}`}
+              title={`${title}: video walkthrough`}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture"
+              allowFullScreen
+              className={`w-full rounded-lg bg-black ${video.portrait ? 'aspect-[9/16] max-w-[360px]' : 'aspect-video'}`}
+            />
+          )}
           {tags?.length > 0 && (
             <p className="card-tags">{tags.map((t) => <Link key={t} href={tagPath(t)}>{t}</Link>)}</p>
           )}
