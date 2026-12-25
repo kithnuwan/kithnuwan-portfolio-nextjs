@@ -1,3 +1,4 @@
+import Brands from '@/components/Brands';
 import FAQ from '@/components/FAQ';
 import FieldNotes from '@/components/FieldNotes';
 import VoiceLiftDemo from '@/components/VoiceLiftDemo';
@@ -58,6 +59,8 @@ export default async function Home() {
           <FieldNotes notes={posts.map(noteCard)} />
         </div>
       </section>
+
+      <Brands />
 
       <section className="band !pb-0">
         <h2 className="d2 rise mb-9">Career</h2>

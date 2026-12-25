@@ -249,11 +249,12 @@ export default function ControlRoom({ screens, total, types }) {
           <div className="me-about" id={walking ? undefined : 'about'} data-on={show(1)}>
             <h2>20+ years making AV and broadcast systems work</h2>
             <p>I started in 2003, installing and programming AV systems. Today I lead system integrations at Anscom Limited in Colombo.</p>
+            <p>I am Sri Lanka&apos;s No. 1 presales engineer for meeting rooms, with more than 460 room solutions secured in the last two years.</p>
             <p>My clients include the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
             <dl className="me-facts">
               <div><dt>years in AV</dt><dd>20+</dd></div>
               <div><dt>projects</dt><dd>300+</dd></div>
-              {total > 0 && <div><dt>shown on this site</dt><dd>{total}</dd></div>}
+              <div><dt>rooms secured in two years</dt><dd>460+</dd></div>
             </dl>
           </div>
 
