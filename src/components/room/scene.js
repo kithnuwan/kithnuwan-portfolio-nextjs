@@ -2,8 +2,9 @@
 // Everything is unlit (light is painted into textures and glows), which keeps it fast on phones.
 import * as THREE from 'three';
 
-const WALL = 9; // wall radius in metres
-const SCREEN = { h: 2.9, w: 4.64, y: 2.35, r: 8.7 };
+const SCREEN = { h: 2.9, w: 4.64, y: 2.35, r: 12.5 }; // metres; r is the distance from the middle of the room
+const WALL = SCREEN.r + 0.3;
+const DESK = SCREEN.r - 2.5;
 const EYE = 1.75;
 const PETROL = '#0f272b';
 const CORAL = '#ff7a5c';
@@ -88,8 +89,11 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const fontFamily = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
   const loader = new THREE.TextureLoader();
-  const [photos] = await Promise.all([
-    Promise.all(screens.map((s) => loader.loadAsync(small ? s.thumb : s.photo))),
+  const loads = screens.map((s) => loader.loadAsync(small ? s.thumb : s.photo));
+  loads.forEach((load) => load.catch(() => {})); // handled where each photo is used
+  // Open the room once the first screens are ready; the rest arrive while the visitor walks.
+  await Promise.all([
+    ...loads.slice(0, 2),
     document.fonts.load(`800 100px ${fontFamily}`).catch(() => {}),
   ]);
 
@@ -108,9 +112,9 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   const room = new THREE.Group(); // everything that also shows in the floor
   const wallMap = wallTexture();
   wallMap.wrapS = THREE.RepeatWrapping;
-  wallMap.repeat.set(56, 1);
+  wallMap.repeat.set(80, 1);
   wallMap.anisotropy = 8;
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(WALL, WALL, 5.2, 96, 1, true), house(basic({ map: wallMap })));
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(WALL, WALL, 5.2, 128, 1, true), house(basic({ map: wallMap })));
   wall.position.y = 2.6;
   scene.add(wall);
 
@@ -123,7 +127,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   const ceiling = new THREE.Mesh(new THREE.CircleGeometry(WALL, 64), house(basic({ color: '#0a1b1e' })));
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.y = 5.2;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(5.6, 5.68, 96), house(basic({ color: '#dff3ef' })));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(SCREEN.r - 3.1, SCREEN.r - 3.02, 128), house(basic({ color: '#dff3ef' })));
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 5.15;
   scene.add(ceiling, ring);
@@ -143,21 +147,21 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   scene.add(floor);
 
   // Operator desk running round the room, with rows of small lamps
-  const desk = new THREE.Mesh(new THREE.CylinderGeometry(6.15, 6.35, 0.72, 96, 1, true), house(basic({ color: '#0b1c1f' })));
+  const desk = new THREE.Mesh(new THREE.CylinderGeometry(DESK, DESK + 0.2, 0.72, 128, 1, true), house(basic({ color: '#0b1c1f' })));
   desk.position.y = 0.36;
   desk.renderOrder = 3;
-  const top = new THREE.Mesh(new THREE.RingGeometry(6.15, 6.75, 96), house(basic({ color: '#1b3d42' })));
+  const top = new THREE.Mesh(new THREE.RingGeometry(DESK, DESK + 0.6, 128), house(basic({ color: '#1b3d42' })));
   top.rotation.x = -Math.PI / 2;
   top.position.y = 0.73;
   top.renderOrder = 3;
-  const lampCount = 260;
+  const lampCount = 420;
   const lamps = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.055, 0.035), house(basic({ color: '#ffffff' })), lampCount);
   const m = new THREE.Matrix4();
   const flat = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
   const lampColours = [CORAL, '#8fe0d2', '#8fe0d2', '#3c6a6c', '#3c6a6c', '#f2f6f5'].map((x) => new THREE.Color(x));
   for (let i = 0; i < lampCount; i += 1) {
     const a = (Math.floor(i / 4) / (lampCount / 4)) * Math.PI * 2 + ((i * 7) % 5) * 0.004;
-    const r = 6.27 + (i % 4) * 0.11;
+    const r = DESK + 0.12 + (i % 4) * 0.11;
     m.makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(0, 0.745, r)).multiply(flat);
     lamps.setMatrixAt(i, m);
     lamps.setColorAt(i, lampColours[(i * 13 + Math.floor(i / 9)) % lampColours.length]);
@@ -168,15 +172,13 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   // Screens
   const glowMap = glowTexture();
   const hit = [];
-  const units = photos.map((photo, i) => {
-    photo.colorSpace = THREE.SRGBColorSpace;
-    photo.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const { texture: soft, colour } = softCopy(photo.image);
+  let disposed = false;
+  const units = screens.map((_, i) => {
     const unit = place(new THREE.Group(), i + 1);
     const frame = new THREE.Mesh(arc(SCREEN.r + 0.06, SCREEN.w + 0.16, SCREEN.h + 0.16), house(basic({ color: '#030808' })));
-    const picture = new THREE.Mesh(arc(SCREEN.r, SCREEN.w, SCREEN.h), basic({ map: photo }));
+    const picture = new THREE.Mesh(arc(SCREEN.r, SCREEN.w, SCREEN.h), basic());
     const glow = new THREE.Mesh(arc(SCREEN.r + 0.15, SCREEN.w * 1.75, SCREEN.h * 1.75), basic({
-      map: glowMap, color: colour, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+      map: glowMap, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     const standby = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), basic({ color: CORAL }));
     frame.position.y = SCREEN.y;
@@ -189,11 +191,23 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
     unit.add(glow, frame, picture, standby);
     scene.add(unit);
 
-    const mirror = new THREE.Mesh(picture.geometry, basic({ map: soft }));
+    const mirror = new THREE.Mesh(picture.geometry, basic());
     mirror.scale.y = -1;
     place(mirror, i + 1, -SCREEN.y);
     room.add(mirror);
-    return { picture, glow, mirror, standby, level: 0, on: false };
+    const state = { picture, glow, mirror, standby, level: 0, on: false, ready: false };
+    loads[i].then((photo) => {
+      if (disposed) { photo.dispose(); return; }
+      photo.colorSpace = THREE.SRGBColorSpace;
+      photo.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const { texture, colour } = softCopy(photo.image);
+      Object.assign(picture.material, { map: photo, needsUpdate: true });
+      Object.assign(mirror.material, { map: texture, needsUpdate: true });
+      glow.material.color.copy(colour);
+      state.ready = true;
+      wake();
+    }).catch(() => {}); // a missing photo leaves that screen on standby
+    return state;
   });
   scene.add(room);
 
@@ -227,7 +241,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   let at = 0;
   let lights = 0;
   let lightsTo = 0;
-  let back = -5.5; // camera distance from the middle of the room, towards the current screen
+  let back = null; // camera distance from the middle of the room, towards the current screen
   let stand = 2.4;
   let lookX = 0;
   let lookY = 0;
@@ -248,7 +262,8 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
     camera.fov = camera.aspect < 0.8 ? 58 : 50;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const needed = Math.max((SCREEN.w * 0.54) / (half * camera.aspect), (SCREEN.h * 0.95) / half);
-    stand = clamp(SCREEN.r - needed, -6, 3);
+    stand = clamp(SCREEN.r - needed, 0, DESK - 3.2);
+    if (back === null) back = stand - 7; // the visitor walks in from the far side
     camera.updateProjectionMatrix();
     wake();
   };
@@ -280,7 +295,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
       || Math.abs(lookX - pointer.x) > 0.004 || Math.abs(lookY - pointer.y) > 0.004;
 
     units.forEach((u, i) => {
-      if (!u.on && lights > 0.45 && Math.abs(at - (i + 1)) < 0.72) u.on = true;
+      if (!u.on && u.ready && lights > 0.45 && Math.abs(at - (i + 1)) < 0.72) u.on = true;
       const goal = u.on ? 1 : 0;
       if (Math.abs(u.level - goal) > 0.001) moving = true;
       u.level = damp(u.level, goal, 3.4, dt);
@@ -297,6 +312,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
       u.standby.visible = !u.on;
     });
 
+    if (disposed) return;
     const nearest = Math.round(target);
     if (nearest !== current) { current = nearest; onStop(current); }
     renderer.render(scene, camera);
@@ -385,7 +401,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
       clearTimeout(snapTimer);
       wheelFrom = null;
       target = stop;
-      if (instant) { at = stop; units.forEach((u, i) => { if (i + 1 === stop) { u.on = true; u.level = 1; } }); }
+      if (instant) { at = stop; units.forEach((u, i) => { if (i + 1 === stop && u.ready) { u.on = true; u.level = 1; } }); }
       wake();
     },
     pause(value) { paused = value; last = performance.now(); wake(); },
@@ -412,6 +428,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
       return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frame);
       frame = -1; // stops wake() from scheduling again
       clearTimeout(snapTimer);

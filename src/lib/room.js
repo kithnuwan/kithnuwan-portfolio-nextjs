@@ -1,19 +1,36 @@
-// The screens in the control room, in walking order. Text and links come from FEATURED;
-// photos are 16:10 crops made for the curved screens.
-import { FEATURED } from '@/lib/featured';
+// The twelve projects on the homepage wall and on the control room screens, in walking order.
+// Each links to its case study in Contentful, which also supplies the client, year and type.
+// `focus` keeps the subject in view where the homepage crops the photo.
+const PROJECTS = [
+  { slug: 'iwmi-multipurpose-room', photo: 'iwmi', name: 'IWMI multipurpose room', focus: '40% 50%',
+    what: "Sri Lanka's first voice-lift meeting space. Four layouts, one touch panel.", kit: 'Q-SYS, Sennheiser, Christie, Samsung' },
+  { slug: 'uovt-podcast-web-radio-studio', photo: 'uovt', name: 'UoVT podcast and web radio studio', focus: '52% 50%',
+    what: 'Students record podcasts, run live radio and stream shows with several cameras.', kit: 'Midas, RODE, Blackmagic, Kiloview' },
+  { slug: 'parliament-main-chamber-broadcast', photo: 'parliament', name: 'Parliament main chamber', focus: '70% 50%',
+    what: 'Full HD broadcast in Sinhala, Tamil and English together.', kit: 'Sony, Vinten, Grass Valley' },
+  { slug: 'peoples-bank-tower', photo: 'peoples-bank', name: "People's Bank Tower", focus: '35% 50%',
+    what: '19 meeting rooms with a paperless main boardroom.', kit: 'Yealink, Horizon, DSPPA' },
+  { slug: 'ministry-of-defence-video-wall', photo: 'defence', name: 'Ministry of Defence video wall', focus: '50% 50%',
+    what: 'A large video wall and a conference room with delegate microphones.' },
+  { slug: 'sri-dalada-maligawa-hd-ob-bus', photo: 'dalada', name: 'Sri Dalada Maligawa OB bus', focus: '40% 50%',
+    what: 'HD outside broadcast bus, studio and playout for the temple.', kit: 'Ross, Grass Valley' },
+  { slug: 'unicef-child-friendly-courts', photo: 'unicef', name: 'Child-friendly courts', focus: '75% 50%',
+    what: 'Children testify from a separate room, across 48 high courts.', kit: 'Yealink, Restmoment' },
+  { slug: 'sabaragamuwa-medicine-divisible-lecture-hall', photo: 'sabaragamuwa', name: 'Sabaragamuwa lecture hall', focus: '25% 50%',
+    what: 'Two smart classrooms that become one auditorium at a touch.' },
+  { slug: 'mtv-stein-studio-hd-upgrade', photo: 'mtv-stein', name: 'MTV Stein Studio', focus: '60% 50%',
+    what: 'HD upgrade in two stages, with 12 studio cameras.', kit: 'Grass Valley' },
+  { slug: 'unilever-meeting-rooms', photo: 'unilever', name: 'Unilever Sri Lanka', focus: '50% 50%',
+    what: '23 Microsoft Teams Rooms, rolled out as one standard.', kit: 'Lenovo, Huddly, Q-SYS, Samsung' },
+  { slug: 'dpmc-main-boardroom', photo: 'dpmc', name: 'DPMC main boardroom', focus: '50% 50%',
+    what: 'Executive boardroom at the David Pieris Motor Company head office.', kit: 'Yealink Microsoft Teams Room' },
+  { slug: 'seamless-edge-blending-projection', photo: 'edge-blending', name: 'Edge-blended projection, 2005', focus: '50% 60%',
+    what: 'The technique I introduced to Sri Lanka, before LED walls were available here.', kit: 'Dataton WATCHOUT' },
+];
 
-const PHOTOS = {
-  'iwmi-multipurpose-room': 'iwmi',
-  'parliament-main-chamber-broadcast': 'parliament',
-  'peoples-bank-tower': 'peoples-bank',
-  'unicef-child-friendly-courts': 'unicef',
-  'unilever-meeting-rooms': 'unilever',
-  'dpmc-main-boardroom': 'dpmc',
-};
-
-export const SCREENS = FEATURED.filter((p) => PHOTOS[p.slug]).map((p) => ({
+export const SCREENS = PROJECTS.map(({ photo, ...p }) => ({
   ...p,
   href: `/projects/${p.slug}`,
-  photo: `/assets/images/room/${PHOTOS[p.slug]}.webp`,
-  thumb: `/assets/images/room/${PHOTOS[p.slug]}-720.webp`,
+  photo: `/assets/images/room/${photo}.webp`,
+  thumb: `/assets/images/room/${photo}-720.webp`,
 }));

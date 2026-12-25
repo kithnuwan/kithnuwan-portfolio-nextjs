@@ -8,6 +8,9 @@ export const CARD_SIZES = '(max-width: 760px) 90vw, 400px';
 
 export const PROJECT_TYPES = ['Meeting rooms', 'Broadcast', 'Halls and classrooms', 'Video walls', 'Courts'];
 
+// "Meeting rooms" is opened directly with /projects#meeting-rooms.
+export const typeHash = (type) => type.toLowerCase().replace(/ /g, '-');
+
 export function projectType({ title = '', tags }) {
   const has = (t) => (tags || []).some((x) => x.trim().toLowerCase() === t);
   if (has('broadcast')) return 'Broadcast';

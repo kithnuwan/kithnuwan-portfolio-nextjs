@@ -6,7 +6,7 @@ import RoomPanel from '@/components/room/RoomPanel';
 
 // Full-screen room: a canvas for the 3D scene, with real buttons and text on top.
 // Stop 0 is the entrance, 1..n are the screens and the last stop is the door to room 2.
-export default function RoomStage({ screens, onExit, onFail }) {
+export default function RoomStage({ screens, onExit, onContact, onFail }) {
   const dialogRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -103,6 +103,7 @@ export default function RoomStage({ screens, onExit, onFail }) {
           start={panel}
           rectOf={(i) => sceneRef.current?.screenRect(i)}
           onMove={(i) => sceneRef.current?.goTo(i + 1, true)}
+          onContact={onContact}
           onClose={closePanel}
         />
       )}
