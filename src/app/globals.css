@@ -455,7 +455,7 @@ section { scroll-margin-top: 80px; }
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spacing: -0.025em; text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .band { padding: var(--band) var(--pad); }
@@ -533,13 +533,15 @@ h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing
 .walk-bar { grid-column: 1 / -1; padding: var(--band) var(--pad); scroll-margin-top: 60px; }
 .wall-title { margin-bottom: 36px; font-weight: 800; font-size: clamp(38px, 5.6vw, 76px); line-height: 1; }
 .wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(36px, 4vw, 60px) clamp(16px, 1.9vw, 28px); }
-.wall-item { grid-column: span 4; }
-.wall-item:is(:nth-child(12n + 1), :nth-child(12n + 5), :nth-child(12n + 9), :nth-child(12n + 12)) { grid-column: span 5; }
-.wall-item:is(:nth-child(12n + 2), :nth-child(12n + 6), :nth-child(12n + 7), :nth-child(12n + 11)) { grid-column: span 3; }
+.wall-item { grid-column: span var(--span); }
+.wall-room + .wall-room { margin-top: clamp(56px, 7vw, 96px); }
+.wall-name { margin-bottom: 24px; }
+.wall-name h3 { font: 800 clamp(26px, 3vw, 38px)/1.1 var(--font-display), Arial, sans-serif; }
+.wall-name p { margin-top: 6px; }
 .wall-pic { display: block; overflow: hidden; height: clamp(190px, 25vw, 400px); margin-bottom: 14px; border-radius: 4px; background: #17373c; }
 .wall-pic img { width: 100%; height: 100%; object-fit: cover; }
-.wall-item h3 { font: 600 20px/1.25 var(--font-display), Arial, sans-serif; }
-.wall-item a:hover h3, .wall-more h3 a:hover { text-decoration: underline 2px #ff7a5c; text-underline-offset: 5px; }
+.wall-item h4 { font: 600 20px/1.25 var(--font-display), Arial, sans-serif; }
+.wall-item a:hover h4, .wall-more h3 a:hover { text-decoration: underline 2px #ff7a5c; text-underline-offset: 5px; }
 .wall-item p { margin-top: 5px; max-width: 520px; }
 .wall-meta { display: block; margin-top: 3px; color: #b9cecf; }
 .wall-more { margin-top: clamp(48px, 6vw, 84px); }
@@ -556,8 +558,10 @@ h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing
 .walk[data-mode="walk"] {
   .walk-stage { position: sticky; top: 0; display: block; height: 100vh; height: 100lvh; }
   .walk-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  .walk-shade { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7, 20, 22, 0.86), rgba(7, 20, 22, 0.35) 48%, rgba(7, 20, 22, 0) 70%), linear-gradient(180deg, rgba(7, 20, 22, 0.75), rgba(7, 20, 22, 0) 18%); transition: opacity 0.8s; }
-  .walk-veil { display: block; position: absolute; inset: 0; background: #e3edeb; opacity: 0; pointer-events: none; }
+  .walk-shade { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7, 20, 22, 0.94), rgba(7, 20, 22, 0.78) 42%, rgba(7, 20, 22, 0) 74%); transition: opacity 0.8s; }
+  .walk-stage::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 150px; background: linear-gradient(180deg, rgba(7, 20, 22, 0.92), rgba(7, 20, 22, 0.66) 45%, rgba(7, 20, 22, 0)); pointer-events: none; }
+  .me, .me-hero, .me-about, .walk-bar { z-index: 2; }
+  .walk-veil { display: block; position: absolute; z-index: 3; inset: 0; background: #e3edeb; opacity: 0; pointer-events: none; }
   .me { position: absolute; right: 7vw; bottom: 0; pointer-events: none; transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.7s; }
   .me img { height: min(84vh, 60vw); filter: drop-shadow(0 0 50px rgba(255, 122, 92, 0.22)); }
   .me-hero, .me-about { position: absolute; align-self: stretch; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 84px 0 30px; pointer-events: none; opacity: 0; transform: translateY(-40px); visibility: hidden; transition: opacity 0.35s, transform 0.5s var(--ease), visibility 0s 0.35s; }
@@ -574,14 +578,15 @@ h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing
   .walk-bar[data-on="true"] .walk-actions { visibility: visible; pointer-events: auto; }
   .walk-actions { visibility: hidden; }
   .wall-title, .wall-pic { display: none; }
-  .wall, .wall-more { grid-area: 1 / 1; margin: 0; }
+  .wall-room { display: contents; }
+  .wall, .wall-more, .wall-name { grid-area: 1 / 1; margin: 0; }
   .wall { display: grid; grid-template-columns: 1fr; align-items: end; }
   .wall .wall-item { grid-area: 1 / 1; }
-  .wall-item, .wall-more { opacity: 0; transform: translateY(26px); transition: opacity 0.25s, transform 0.25s; }
-  :is(.wall-item, .wall-more) a { pointer-events: none; }
-  :is(.wall-item, .wall-more)[data-on="true"] { opacity: 1; transform: none; transition: opacity 0.5s 0.15s, transform 0.6s 0.15s var(--ease); }
-  .walk-bar :is(.wall-item, .wall-more)[data-on="true"] a { pointer-events: auto; }
-  .wall-item h3 { font-weight: 800; font-size: clamp(27px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.025em; }
+  .wall-item, .wall-more, .wall-name { opacity: 0; transform: translateY(26px); transition: opacity 0.25s, transform 0.25s; }
+  :is(.wall-item, .wall-more, .wall-name) a { pointer-events: none; }
+  :is(.wall-item, .wall-more, .wall-name)[data-on="true"] { opacity: 1; transform: none; transition: opacity 0.5s 0.15s, transform 0.6s 0.15s var(--ease); }
+  .walk-bar :is(.wall-item, .wall-more, .wall-name)[data-on="true"] a { pointer-events: auto; }
+  :is(.wall-item h4, .wall-name h3) { font-weight: 800; font-size: clamp(27px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.025em; }
 }
 .walk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
 .walk-actions .room-arrow { background: #0f272b; }
@@ -696,9 +701,13 @@ h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing
 .room-arrow { min-width: 50px; min-height: 50px; border: 1px solid currentColor; border-radius: 6px; font-size: 22px; line-height: 1; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
 .room-arrow:hover:not(:disabled) { background: #ff7a5c; color: #0f272b; }
 .room-arrow:disabled { opacity: 0.35; cursor: default; }
-.room-stops { grid-column: 1 / -1; display: flex; gap: 6px; }
-.room-stops i { flex: 1; height: 3px; border-radius: 2px; background: #355559; transition: background-color 0.4s; }
-.room-stops i[data-on="true"] { background: #ff7a5c; }
+.room-tabs { grid-column: 1 / -1; display: flex; gap: clamp(12px, 2vw, 28px); }
+.room-tabs button { flex: 1 1 0; min-width: 0; padding: 8px 0 6px; text-align: left; font-weight: 600; color: #b9cecf; cursor: pointer; visibility: hidden; transition: color 0.3s; }
+.walk-bar[data-on="true"] .room-tabs button { visibility: visible; pointer-events: auto; }
+.room-tabs button:hover, .room-tabs button[aria-current] { color: #fff; }
+.room-tabs span { display: flex; gap: 6px; margin-top: 8px; }
+.room-tabs i { flex: 1; height: 4px; border-radius: 2px; background: #355559; transition: background-color 0.4s; }
+.room-tabs i[data-on="true"] { background: #ff7a5c; }
 .room-panel { background: transparent; }
 .room-panel[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 27vw); }
 .room-panel::backdrop { background: #071416; animation: fade 0.5s; }
@@ -746,10 +755,10 @@ h1, h2, h3 { font-family: var(--font-display), Arial, sans-serif; letter-spacing
 @media (max-width: 760px) {
   .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
   .wall .wall-item { grid-column: span 1; }
-  .wall .wall-item:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .wall .wall-item:first-child { grid-column: 1 / -1; }
   .wall-pic { height: auto; aspect-ratio: 1; }
-  .wall-item:nth-child(3n + 1) .wall-pic { aspect-ratio: 8 / 5; }
-  .wall-item h3 { font-size: 18px; }
+  .wall-item:first-child .wall-pic { aspect-ratio: 8 / 5; }
+  .wall-item h4 { font-size: 18px; }
   .walk-stage { grid-template-columns: 1fr; }
   .me { grid-area: 2 / 1; }
   .me img { height: 400px; }

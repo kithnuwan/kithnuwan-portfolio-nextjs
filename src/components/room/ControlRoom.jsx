@@ -4,8 +4,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Link from 'next/link';
 import Opening from '@/components/room/Opening';
 import RoomPanel from '@/components/room/RoomPanel';
+import { FIRST, IN_MEETING, STUDIO_DOOR, STUDIO_VIEW, WAY_OUT as door, stopOf } from '@/lib/room';
 
-const LEAD = 2; // stops before the first screen: hero, about
+// `spans` are the widths of the photos on the plain page, out of 12 columns.
+const ROOMS = [
+  { name: 'Meeting room', line: 'Seven boardrooms, halls and courts.', from: 0, to: IN_MEETING, first: FIRST, stops: [], spans: [5, 3, 4, 7, 5, 5, 7] },
+  { name: 'Broadcast studio', line: 'Five studios, control rooms and live shows.', from: IN_MEETING, to: undefined, first: STUDIO_VIEW, stops: [STUDIO_DOOR, STUDIO_VIEW], spans: [7, 5, 4, 3, 5] },
+];
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const findHash = () => {
@@ -36,7 +41,8 @@ const seenBefore = () => {
 };
 
 // Homepage opening. In "walk" mode the section is tall, its stage sticks to the window and the
-// scroll position moves the visitor: hero, about, one stop per project, then through a door.
+// scroll position moves the visitor: hero, about, the meeting room screens, a door, the broadcast
+// studio screens, then out through a second door.
 // In "flat" mode (also what the server renders) the same content is an ordinary page.
 export default function ControlRoom({ screens, total, types }) {
   const [mode, setMode] = useState('flat');
@@ -49,7 +55,6 @@ export default function ControlRoom({ screens, total, types }) {
   const veilRef = useRef(null);
   const sceneRef = useRef(null);
   const panelRef = useRef(null);
-  const door = LEAD + screens.length;
   const walking = mode === 'walk';
 
   const step = () => (sectionRef.current.offsetHeight - canvasRef.current.offsetHeight) / (door + 1);
@@ -67,8 +72,8 @@ export default function ControlRoom({ screens, total, types }) {
     veilRef.current.style.opacity = Math.min(1, Math.max(0, (beyond - 0.45) / 0.3));
     scene.show(raw < door + 1.9 && !panelRef.current);
     scene.walkTo(Math.min(door, at), beyond, instant === true);
-    document.body.toggleAttribute('data-in-room', raw > LEAD - 0.5 && raw < door + 0.9);
-  }, [door]);
+    document.body.toggleAttribute('data-in-room', raw > FIRST - 0.5 && raw < door + 0.9);
+  }, []);
 
   useBrowserLayoutEffect(() => {
     let live = true;
@@ -104,10 +109,9 @@ export default function ControlRoom({ screens, total, types }) {
     const build = import('@/components/room/scene').then(({ createRoom }) => createRoom({
       canvas: canvasRef.current,
       screens,
-      lead: LEAD,
       onPhoto,
       onStop: setStop,
-      onPick: (index, near) => (near ? openPanel.current(index) : go(index + LEAD)),
+      onPick: (index, near) => (near ? openPanel.current(index) : go(stopOf(index))),
       onLost: () => { if (live) setMode('flat'); },
     }));
     Promise.race([build, wait(12000).then(() => { throw new Error('slow'); })])
@@ -157,7 +161,7 @@ export default function ControlRoom({ screens, total, types }) {
   // ── Project panel. The phone's back button closes it. ──
   const openPanel = useRef(null);
   openPanel.current = (index) => {
-    go(index + LEAD, 'instant');
+    go(stopOf(index), 'instant');
     const rect = sceneRef.current?.screenRect(index);
     panelRef.current = { index };
     sceneRef.current?.show(false);
@@ -171,7 +175,7 @@ export default function ControlRoom({ screens, total, types }) {
       panelRef.current = null;
       setPanel(null);
       // The browser puts back the old scroll position; stay with the project last looked at.
-      requestAnimationFrame(() => { if (sectionRef.current) { go(index + LEAD, 'instant'); follow(true); } });
+      requestAnimationFrame(() => { if (sectionRef.current) { go(stopOf(index), 'instant'); follow(true); } });
     };
     window.addEventListener('popstate', closed);
     return () => window.removeEventListener('popstate', closed);
@@ -186,6 +190,7 @@ export default function ControlRoom({ screens, total, types }) {
     setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'instant' }), 50);
   };
 
+  const current = screens.findIndex((_, i) => stopOf(i) === stop);
   const show = (n) => (walking ? stop === n : undefined);
   return (
     <>
@@ -195,11 +200,11 @@ export default function ControlRoom({ screens, total, types }) {
         className="walk"
         data-mode={mode}
         data-open={phase !== 'loading'}
-        data-part={stop === 0 ? 'hero' : stop < LEAD ? 'about' : 'projects'}
+        data-part={stop === 0 ? 'hero' : stop < FIRST ? 'about' : 'projects'}
         style={{ '--steps': door + 1 }}
       >
         {walking && <i id="about" className="walk-mark" style={{ '--n': 1 }} />}
-        {walking && <i id="projects" className="walk-mark" style={{ '--n': LEAD }} />}
+        {walking && <i id="projects" className="walk-mark" style={{ '--n': FIRST }} />}
         <div className="walk-stage">
           <canvas ref={canvasRef} className="walk-canvas" aria-hidden="true" />
           <div className="walk-shade" aria-hidden="true" />
@@ -214,7 +219,7 @@ export default function ControlRoom({ screens, total, types }) {
               href="#projects"
               className="badge"
               aria-label="See my projects"
-              onClick={(e) => { if (walking) { e.preventDefault(); go(LEAD); } }}
+              onClick={(e) => { if (walking) { e.preventDefault(); go(FIRST); } }}
             >
               <svg viewBox="0 0 160 160" aria-hidden="true">
                 <defs><path id="badge-path" d="M80 80m-57 0a57 57 0 1 1 114 0a57 57 0 1 1 -114 0" /></defs>
@@ -234,22 +239,33 @@ export default function ControlRoom({ screens, total, types }) {
             </dl>
           </div>
 
-          <div className="walk-bar" id={walking ? undefined : 'projects'} data-on={walking ? stop >= LEAD : undefined}>
+          <div className="walk-bar" id={walking ? undefined : 'projects'} data-on={walking ? stop >= FIRST : undefined}>
             <h2 className="wall-title">Projects</h2>
-            <ol className="wall">
-              {screens.map((s, i) => (
-                <li key={s.slug} className="wall-item" data-on={show(i + LEAD)}>
-                  <Link href={s.href} onFocus={(e) => { if (walking && stop !== i + LEAD && e.target.matches(':focus-visible')) go(i + LEAD, 'instant'); }}>
-                    <span className="wall-pic">
-                      <img src={s.photo} srcSet={`${s.thumb} 720w, ${s.photo} 1440w`} sizes="(max-width: 760px) 92vw, 45vw" alt="" loading="lazy" style={{ objectPosition: s.focus }} />
-                    </span>
-                    <h3>{s.name}</h3>
-                  </Link>
-                  <p>{s.what}</p>
-                  <span className="wall-meta">{[s.type, s.year].filter(Boolean).join(', ')}</span>
-                </li>
-              ))}
-            </ol>
+            {ROOMS.map((room) => (
+              <div key={room.name} className="wall-room">
+                <div className="wall-name" data-on={walking ? room.stops.includes(stop) : undefined}>
+                  <h3>{room.name}</h3>
+                  <p>{room.line}</p>
+                </div>
+                <ol className="wall">
+                  {screens.slice(room.from, room.to).map((s, n) => {
+                    const at = stopOf(room.from + n);
+                    return (
+                      <li key={s.slug} className="wall-item" data-on={show(at)} style={{ '--span': room.spans[n] }}>
+                        <Link href={s.href} onFocus={(e) => { if (walking && stop !== at && e.target.matches(':focus-visible')) go(at, 'instant'); }}>
+                          <span className="wall-pic">
+                            <img src={s.photo} srcSet={`${s.thumb} 720w, ${s.photo} 1440w`} sizes="(max-width: 760px) 92vw, 45vw" alt="" loading="lazy" style={{ objectPosition: s.focus }} />
+                          </span>
+                          <h4>{s.name}</h4>
+                        </Link>
+                        <p>{s.what}</p>
+                        <span className="wall-meta">{[s.type, s.year].filter(Boolean).join(', ')}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
             <div className="wall-more" data-on={show(door)}>
               <h3><Link href="/projects">{total > 0 ? `See all ${total} projects` : 'See all projects'}</Link></h3>
               <nav aria-label="Projects by type">
@@ -258,16 +274,26 @@ export default function ControlRoom({ screens, total, types }) {
             </div>
             {walking && (
               <div className="walk-actions">
-                {stop >= LEAD && stop < door && <button type="button" className="cta" onClick={() => openPanel.current(stop - LEAD)}>Look closer</button>}
+                {current >= 0 && <button type="button" className="cta" onClick={() => openPanel.current(current)}>Look closer</button>}
                 <button type="button" className="room-arrow" aria-label="Previous" onClick={() => go(stop - 1)}>↑</button>
                 <button type="button" className="room-arrow" aria-label={stop === door ? 'Go on to field notes' : 'Next'} onClick={() => (stop === door ? document.getElementById('knowledge').scrollIntoView() : go(stop + 1))}>↓</button>
                 <a href="#knowledge" className="walk-skip">Skip to field notes</a>
               </div>
             )}
             {walking && (
-              <div className="room-stops" aria-hidden="true">
-                {screens.map((s, i) => <i key={s.slug} data-on={i + LEAD <= stop} />)}
-              </div>
+              <nav className="room-tabs" aria-label="Rooms">
+                {ROOMS.map((room, n) => {
+                  const here = n === 0 ? stop < STUDIO_DOOR : stop >= STUDIO_DOOR;
+                  return (
+                    <button key={room.name} type="button" aria-current={here ? 'true' : undefined} style={{ flexGrow: room.spans.length }} onClick={() => go(room.first)}>
+                      {room.name}
+                      <span aria-hidden="true">
+                        {room.spans.map((_, k) => <i key={k} data-on={stopOf(room.from + k) <= stop} />)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
             )}
           </div>
           <div ref={veilRef} className="walk-veil" aria-hidden="true" />
@@ -278,7 +304,7 @@ export default function ControlRoom({ screens, total, types }) {
           screens={screens}
           start={panel}
           rectOf={(i) => sceneRef.current?.screenRect(i)}
-          onMove={(i) => { panelRef.current = { index: i }; go(i + LEAD, 'instant'); }}
+          onMove={(i) => { panelRef.current = { index: i }; go(stopOf(i), 'instant'); }}
           onContact={contact}
           onClose={() => window.history.back()}
         />
