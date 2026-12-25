@@ -17,11 +17,13 @@ export default function Nav() {
   const [atTop, setAtTop] = useState(true);
 
   useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < 20);
+    // Stay see-through while the homepage's 3D room fills the screen.
+    const inRoom = () => document.querySelector('.walk[data-mode="walk"]')?.getBoundingClientRect().bottom > window.innerHeight * 1.6;
+    const onScroll = () => setAtTop(window.scrollY < 20 || !!inRoom());
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 

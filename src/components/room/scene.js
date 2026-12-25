@@ -1,8 +1,9 @@
 // The 3D control room. A round room with one curved screen per project, seen from inside.
+// The page's scroll position decides where the visitor stands: see ControlRoom.jsx.
 // Everything is unlit (light is painted into textures and glows), which keeps it fast on phones.
 import * as THREE from 'three';
 
-const SCREEN = { h: 2.9, w: 4.64, y: 2.35, r: 12.5 }; // metres; r is the distance from the middle of the room
+const SCREEN = { h: 2.9, w: 4.64, y: 2.35, r: 13.6 }; // metres; r is the distance from the middle of the room
 const WALL = SCREEN.r + 0.3;
 const DESK = SCREEN.r - 2.5;
 const EYE = 1.75;
@@ -85,15 +86,16 @@ function softCopy(image) {
   return { texture, colour };
 }
 
-export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
+// `lead` is how many stops (hero, about) come before the first screen.
+export async function createRoom({ canvas, screens, lead, onStop, onPick, onPhoto, onLost }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const fontFamily = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
   const loader = new THREE.TextureLoader();
   const loads = screens.map((s) => loader.loadAsync(small ? s.thumb : s.photo));
-  loads.forEach((load) => load.catch(() => {})); // handled where each photo is used
+  loads.forEach((load) => load.catch(() => {}).then(onPhoto)); // failures are handled where each photo is used
   // Open the room once the first screens are ready; the rest arrive while the visitor walks.
   await Promise.all([
-    ...loads.slice(0, 2),
+    ...loads.slice(0, 2).map((load) => load.catch(() => {})),
     document.fonts.load(`800 100px ${fontFamily}`).catch(() => {}),
   ]);
 
@@ -103,7 +105,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   scene.background = new THREE.Color('#071416');
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 60);
 
-  const stops = screens.length + 2;
+  const stops = lead + screens.length + 1; // the last stop is the door
   const STEP = (Math.PI * 2) / stops;
   const dimmed = []; // materials that follow the house lights: [material, base colour]
   const house = (material) => { dimmed.push([material, material.color.clone()]); return material; };
@@ -174,7 +176,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   const hit = [];
   let disposed = false;
   const units = screens.map((_, i) => {
-    const unit = place(new THREE.Group(), i + 1);
+    const unit = place(new THREE.Group(), i + lead);
     const frame = new THREE.Mesh(arc(SCREEN.r + 0.06, SCREEN.w + 0.16, SCREEN.h + 0.16), house(basic({ color: '#030808' })));
     const picture = new THREE.Mesh(arc(SCREEN.r, SCREEN.w, SCREEN.h), basic());
     const glow = new THREE.Mesh(arc(SCREEN.r + 0.15, SCREEN.w * 1.75, SCREEN.h * 1.75), basic({
@@ -193,7 +195,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
 
     const mirror = new THREE.Mesh(picture.geometry, basic());
     mirror.scale.y = -1;
-    place(mirror, i + 1, -SCREEN.y);
+    place(mirror, i + lead, -SCREEN.y);
     room.add(mirror);
     const state = { picture, glow, mirror, standby, level: 0, on: false, ready: false };
     loads[i].then((photo) => {
@@ -211,11 +213,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   });
   scene.add(room);
 
-  // Entrance title and the door to room 2
-  const title = new THREE.Mesh(arc(SCREEN.r, 5, 2.5), house(basic({
-    map: wallText(fontFamily, 'Kithnuwan Silva', 'AV and broadcast systems, Sri Lanka', '#ff9a82'), transparent: true, depthWrite: false,
-  })));
-  scene.add(place(title, 0, 2.6));
+  // The door to the field notes
   const doorStop = stops - 1;
   const doorMap = paint(256, 384, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
@@ -229,12 +227,67 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   opening.position.y = 1.5;
   const doorGlow = new THREE.Mesh(arc(SCREEN.r + 0.1, 6, 6), house(basic({ map: glowMap, color: '#5b8d88', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
   doorGlow.position.y = 1.7;
-  const sign = new THREE.Mesh(arc(SCREEN.r - 0.02, 2.6, 1.3), house(basic({ map: wallText(fontFamily, 'Field notes', 'Room 2', '#8fe0d2'), transparent: true, depthWrite: false })));
+  const sign = new THREE.Mesh(arc(SCREEN.r - 0.02, 2.6, 1.3), house(basic({ map: wallText(fontFamily, 'Field notes', 'This way', '#8fe0d2'), transparent: true, depthWrite: false })));
   sign.position.y = 3.65;
   door.add(doorGlow, opening, sign);
   scene.add(door);
   const doorMirror = new THREE.Mesh(opening.geometry, house(basic({ color: '#7fa39e' })));
   room.add(place(doorMirror, doorStop, -1.5));
+
+  // Signals drifting in front of the hero and about text, joined when they pass close by
+  const nodeCount = small ? 34 : 62;
+  const REACH = small ? 1.5 : 1.75;
+  const nodes = Array.from({ length: nodeCount }, () => ({
+    x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: -5 - Math.random() * 2, vx: (Math.random() - 0.5) * 0.09, vy: (Math.random() - 0.5) * 0.09,
+  }));
+  const nodeAt = new THREE.BufferAttribute(new Float32Array(nodeCount * 3), 3);
+  const linkCount = nodeCount * 6;
+  const linkAt = new THREE.BufferAttribute(new Float32Array(linkCount * 6), 3);
+  const linkColour = new THREE.BufferAttribute(new Float32Array(linkCount * 6), 3);
+  const dots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', nodeAt), new THREE.PointsMaterial({
+    map: glowMap, color: '#dff3ef', size: 0.13, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  const links = new THREE.LineSegments(
+    new THREE.BufferGeometry().setAttribute('position', linkAt).setAttribute('color', linkColour),
+    new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  const signals = new THREE.Group();
+  [links, dots].forEach((o) => { o.frustumCulled = false; o.renderOrder = 10; signals.add(o); });
+  camera.add(signals);
+  scene.add(camera);
+  const drift = (dt, shown) => {
+    signals.visible = shown > 0.01;
+    if (!signals.visible) return;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 6.4;
+    const halfW = halfH * camera.aspect;
+    nodes.forEach((n, i) => {
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+      if (Math.abs(n.x) > 1.05) n.x = -Math.sign(n.x) * 1.05;
+      if (Math.abs(n.y) > 1.05) n.y = -Math.sign(n.y) * 1.05;
+      nodeAt.setXYZ(i, n.x * halfW, n.y * halfH, n.z);
+    });
+    let used = 0;
+    const colour = (v) => linkColour.setXYZ(v[0], 0.56 * v[1], 0.88 * v[1], 0.82 * v[1]);
+    for (let i = 0; i < nodeCount; i += 1) {
+      for (let j = i + 1; j < nodeCount && used < linkCount; j += 1) {
+        const near = 1 - Math.hypot(nodeAt.getX(i) - nodeAt.getX(j), nodeAt.getY(i) - nodeAt.getY(j), (nodeAt.getZ(i) - nodeAt.getZ(j)) * 0.5) / REACH;
+        if (near > 0) {
+          linkAt.setXYZ(used * 2, nodeAt.getX(i), nodeAt.getY(i), nodeAt.getZ(i));
+          linkAt.setXYZ(used * 2 + 1, nodeAt.getX(j), nodeAt.getY(j), nodeAt.getZ(j));
+          colour([used * 2, near]);
+          colour([used * 2 + 1, near]);
+          used += 1;
+        }
+      }
+    }
+    links.geometry.setDrawRange(0, used * 2);
+    nodeAt.needsUpdate = true;
+    linkAt.needsUpdate = true;
+    linkColour.needsUpdate = true;
+    dots.material.opacity = shown;
+    links.material.opacity = shown * 0.75;
+  };
 
   // ── Walking ────────────────────────────────────────────────────────────────
   let target = 0; // where the visitor is heading, in stops (fractions between screens)
@@ -247,8 +300,9 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   let lookY = 0;
   let pointer = { x: 0, y: 0 };
   let current = -1;
-  let paused = false;
-  let snapTimer = 0;
+  let shown = true; // false while the room is scrolled off the page or behind a project panel
+  let through = 0; // 0 in front of the door, 1 past it
+  let throughTo = 0;
   let frame = 0;
   let last = 0;
 
@@ -271,11 +325,11 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
   const pose = () => {
     const a = at * STEP;
     const dir = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
-    camera.position.copy(dir).multiplyScalar(back);
+    camera.position.copy(dir).multiplyScalar(back + (SCREEN.r - 0.45 - back) * through * through);
     camera.position.y = EYE;
     const side = new THREE.Vector3(dir.z, 0, -dir.x);
     const aim = dir.clone().multiplyScalar(SCREEN.r).addScaledVector(side, lookX * 0.5);
-    aim.y = 1.95 + lookY * 0.25;
+    aim.y = 1.95 + lookY * 0.25 - through * 0.3;
     camera.lookAt(aim);
   };
 
@@ -283,7 +337,8 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
     frame = 0;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
-    at = damp(at, target, 4.2, dt);
+    at = damp(at, target, 6, dt);
+    through = damp(through, throughTo, 7, dt);
     lights = damp(lights, lightsTo, 1.6, dt);
     back = damp(back, stand, 1.9, dt);
     lookX = damp(lookX, pointer.x, 4, dt);
@@ -291,18 +346,18 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
     pose();
 
     dimmed.forEach(([material, base]) => material.color.copy(base).multiplyScalar(0.04 + lights * 0.96));
-    let moving = Math.abs(at - target) > 0.0004 || Math.abs(lights - lightsTo) > 0.004 || Math.abs(back - stand) > 0.004
+    let moving = Math.abs(at - target) > 0.0004 || Math.abs(lights - lightsTo) > 0.004 || Math.abs(back - stand) > 0.004 || Math.abs(through - throughTo) > 0.001
       || Math.abs(lookX - pointer.x) > 0.004 || Math.abs(lookY - pointer.y) > 0.004;
 
     units.forEach((u, i) => {
-      if (!u.on && u.ready && lights > 0.45 && Math.abs(at - (i + 1)) < 0.72) u.on = true;
+      if (!u.on && u.ready && lights > 0.45 && Math.abs(at - (i + lead)) < 0.72) u.on = true;
       const goal = u.on ? 1 : 0;
       if (Math.abs(u.level - goal) > 0.001) moving = true;
       u.level = damp(u.level, goal, 3.4, dt);
       // Switching on: a bright line opens into the full picture, then settles.
       const openY = u.on ? clamp(u.level * 2.2, 0.012, 1) : 0.0001;
       const flash = 1 + Math.sin(clamp(u.level, 0, 1) * Math.PI) * 0.9;
-      const near = 0.55 + 0.45 * clamp(1.25 - Math.abs(at - (i + 1)), 0, 1);
+      const near = 0.55 + 0.45 * clamp(1.25 - Math.abs(at - (i + lead)), 0, 1);
       const power = u.level > 0 ? flash * near : 0;
       u.picture.scale.y = openY;
       u.mirror.scale.y = -openY;
@@ -312,84 +367,40 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
       u.standby.visible = !u.on;
     });
 
+    const signal = clamp(lead - 0.4 - at, 0, 1) * lights;
+    drift(dt, signal);
+    if (signal > 0.01) moving = true;
+
     if (disposed) return;
     const nearest = Math.round(target);
     if (nearest !== current) { current = nearest; onStop(current); }
     renderer.render(scene, camera);
-    if (moving && !paused) wake();
+    if (moving) wake();
   };
   function wake() {
-    if (!frame) frame = requestAnimationFrame(tick);
+    if (!frame && shown) frame = requestAnimationFrame(tick);
   }
 
-  let wheelFrom = null; // the stop a wheel movement started from
-  const settle = (delay) => {
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(() => {
-      // One notch of a mouse wheel is enough to move on by one screen.
-      if (wheelFrom !== null && Math.round(target) === wheelFrom && Math.abs(target - wheelFrom) > 0.1) {
-        target = clamp(wheelFrom + Math.sign(target - wheelFrom), 0, stops - 1);
-      }
-      wheelFrom = null;
-      target = Math.round(target);
-      wake();
-    }, delay);
-  };
-  const walk = (amount) => { target = clamp(target + amount, 0, stops - 1); wake(); };
-
-  const onWheel = (e) => {
-    e.preventDefault();
-    if (paused) return;
-    const px = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 32 : 1);
-    if (wheelFrom === null) wheelFrom = Math.round(target);
-    walk(clamp(px, -160, 160) / 420);
-    settle(220);
-  };
-
-  let drag = null;
   const ray = new THREE.Raycaster();
   const pick = (e) => {
     const b = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), camera);
     return ray.intersectObjects(hit, false)[0]?.object.userData.index;
   };
-  const onDown = (e) => { wheelFrom = null; clearTimeout(snapTimer); drag = { x: e.clientX, from: target, moved: false }; canvas.setPointerCapture(e.pointerId); };
   const onMove = (e) => {
-    if (drag) {
-      const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 8) drag.moved = true;
-      if (drag.moved) { target = clamp(drag.from - dx / (canvas.clientWidth * 0.62), 0, stops - 1); wake(); }
-      return;
-    }
     if (e.pointerType !== 'mouse') return;
     pointer = { x: (e.clientX / canvas.clientWidth) * 2 - 1, y: 1 - (e.clientY / canvas.clientHeight) * 2 };
-    canvas.style.cursor = pick(e) === undefined ? 'grab' : 'pointer';
+    canvas.style.cursor = pick(e) === undefined ? '' : 'pointer';
     wake();
   };
-  const onUp = (e) => {
-    if (!drag) return;
-    const { x, from, moved } = drag;
-    drag = null;
-    if (moved) {
-      // A short flick is enough to move on by one screen.
-      const dx = e.clientX - x;
-      if (Math.round(target) === Math.round(from) && Math.abs(dx) > 40) target = clamp(Math.round(from) - Math.sign(dx), 0, stops - 1);
-      settle(0);
-      return;
-    }
+  const onClick = (e) => {
     const index = pick(e);
-    if (index === undefined) { settle(0); return; }
-    if (Math.abs(at - (index + 1)) < 0.35) onPick(index);
-    else { target = index + 1; wake(); }
+    if (index !== undefined) onPick(index, Math.abs(at - (index + lead)) < 0.35);
   };
-  const onCancel = () => { drag = null; settle(0); };
   const onContextLost = (e) => { e.preventDefault(); onLost(); };
 
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onCancel);
+  canvas.addEventListener('click', onClick);
   canvas.addEventListener('webglcontextlost', onContextLost);
   const resize = new ResizeObserver(fit);
   resize.observe(canvas);
@@ -397,18 +408,27 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
 
   return {
     enter() { lightsTo = 1; last = performance.now(); wake(); },
-    goTo(stop, instant = false) {
-      clearTimeout(snapTimer);
-      wheelFrom = null;
+    // Head for a stop (fractions are between stops); `door` 0 to 1 goes through the last one.
+    walkTo(stop, door = 0, instant = false) {
       target = stop;
-      if (instant) { at = stop; units.forEach((u, i) => { if (i + 1 === stop && u.ready) { u.on = true; u.level = 1; } }); }
+      throughTo = door;
+      if (instant) {
+        at = stop;
+        through = door;
+        units.forEach((u, i) => { if (i + lead === Math.round(stop) && u.ready) { u.on = true; u.level = 1; } });
+      }
       wake();
     },
-    pause(value) { paused = value; last = performance.now(); wake(); },
+    show(value) {
+      if (shown === value) return;
+      shown = value;
+      if (value) { last = performance.now(); wake(); } else { cancelAnimationFrame(frame); frame = 0; }
+    },
     // Where a project's screen sits on the page, for the "grow into panel" transition.
     screenRect(index) {
-      at = index + 1;
+      at = index + lead;
       target = at;
+      through = 0;
       lookX = 0;
       lookY = 0;
       pointer = { x: 0, y: 0 };
@@ -430,14 +450,10 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
-      frame = -1; // stops wake() from scheduling again
-      clearTimeout(snapTimer);
+      shown = false; // stops wake() from scheduling again
       resize.disconnect();
-      canvas.removeEventListener('wheel', onWheel);
-      canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
-      canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('click', onClick);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       scene.traverse((o) => {
         o.geometry?.dispose();

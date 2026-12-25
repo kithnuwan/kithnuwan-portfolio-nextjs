@@ -14,7 +14,7 @@ export default function FloatingCTA() {
       transition={{ delay: 2, type: 'spring', stiffness: 200 }}
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-6 right-6 z-50 lg:hidden w-14 h-14 rounded-full shadow-[0_4px_24px_rgba(37,211,102,0.4)] flex items-center justify-center"
+      className="whatsapp fixed bottom-6 right-6 z-50 lg:hidden w-14 h-14 rounded-full shadow-[0_4px_24px_rgba(37,211,102,0.4)] flex items-center justify-center"
       style={{ backgroundColor: '#25D366' }}
     >
       {/* WhatsApp SVG icon */}
