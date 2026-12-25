@@ -1,10 +1,11 @@
+import Brands from '@/components/Brands';
 import FAQ from '@/components/FAQ';
 import FieldNotes from '@/components/FieldNotes';
-import ProjectPanels from '@/components/ProjectPanels';
-import ProjectRows from '@/components/ProjectRows';
 import VoiceLiftDemo from '@/components/VoiceLiftDemo';
-import { byNewest, noteCard, projectCard } from '@/lib/catalog';
+import ControlRoom from '@/components/room/ControlRoom';
+import { noteCard, PROJECT_TYPES, projectType, typeHash } from '@/lib/catalog';
 import { getAllPosts, getAllProjects } from '@/lib/contentful';
+import { SCREENS } from '@/lib/room';
 import { SITE_URL } from '@/lib/seo';
 
 // Rendered per request like the project and article pages, so new Contentful entries show at once.
@@ -30,34 +31,23 @@ const CAREER = [
 
 export default async function Home() {
   const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()]);
+  const screens = SCREENS.map((s) => {
+    const fields = projects.find((p) => p.fields.slug === s.slug)?.fields;
+    const year = fields?.year ? String(fields.year) : '';
+    const type = fields ? projectType(fields) : '';
+    const facts = [['Client', fields?.client], ['Year', year], ['Type', type], ['Equipment', s.kit]].filter(([, value]) => value);
+    return { ...s, year, type, facts };
+  });
+
+  const types = PROJECT_TYPES.map((name) => ({
+    name,
+    href: `/projects#${typeHash(name)}`,
+    count: projects.filter((p) => projectType(p.fields) === name).length,
+  })).filter((t) => t.count);
 
   return (
     <main>
-      <section className="hero">
-        <img className="hero-bg" src="/assets/images/home/switcher.webp" alt="" />
-        <div className="hero-shade" aria-hidden="true" />
-        <div className="hero-text">
-          <p className="up mb-3.5 text-xl font-semibold text-[#ff9a82]">AV and broadcast systems, Sri Lanka</p>
-          <h1 className="up up2">Kithnuwan Silva</h1>
-          <p className="up up3 mt-6 max-w-[460px] text-xl">
-            I build the rooms and studios where decisions are heard. Then I write down how they work.
-          </p>
-          <div className="up up3 mt-8 flex flex-wrap gap-3.5">
-            <a href="#projects" className="cta">Explore projects</a>
-            <a href="#knowledge" className="cta-line">Read field notes</a>
-          </div>
-        </div>
-        <img className="hero-pic side" src="/assets/images/home/portrait.webp" alt="Kithnuwan Silva" fetchPriority="high" />
-      </section>
-
-      <section id="projects" className="band relative z-[3] bg-[var(--bg-primary)]">
-        <div className="band-head rise">
-          <h2 className="d2">Projects</h2>
-          <p>Open a project to see the room, the equipment and what it taught me.</p>
-        </div>
-        <ProjectPanels />
-        <ProjectRows projects={byNewest(projects).map(projectCard)} />
-      </section>
+      <ControlRoom screens={screens} total={projects.length} types={types} />
 
       <section id="knowledge" className="band paper">
         <div className="band-head rise">
@@ -70,21 +60,16 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="about" className="band band-panel split">
-        <h2 className="d2 rise">20+ years on site, from cable to control room</h2>
-        <div className="grid gap-5 rise">
-          <p className="text-[19px]">I started in 2003 installing and programming AV systems. Today I lead system integrations at Anscom Limited in Colombo.</p>
-          <p>300+ projects for clients including the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
-          <p>BSc (Hons) in Computer Networks and Security. Certified by Cisco (CCNA), Audinate (Dante Level 2), Biamp, Kramer, Yealink and Poly.</p>
-          <ul>
-            {CAREER.map(([when, role, org]) => (
-              <li key={when} className="flex flex-wrap gap-x-6 py-3.5 border-t border-[var(--border)]">
-                <span className="w-32 text-[var(--text-secondary)]">{when}</span>
-                <span className="flex-1 basis-56"><strong className="block font-semibold">{role}</strong>{org}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <Brands />
+
+      <section className="band !pb-0">
+        <h2 className="d2 rise mb-9">Career</h2>
+        <ul className="career rise">
+          {CAREER.map(([when, role, org]) => (
+            <li key={when}><span>{when}</span><strong>{role}</strong>{org}</li>
+          ))}
+        </ul>
+        <p className="mt-9 max-w-2xl rise">I hold a BSc (Hons) in Computer Networks and Security, and I am certified by Cisco (CCNA), Audinate (Dante Level 2), Biamp, Kramer, Yealink and Poly.</p>
       </section>
 
       <FAQ />

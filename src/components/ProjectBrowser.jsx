@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FilterChips from '@/components/FilterChips';
 import ProjectGrid from '@/components/ProjectGrid';
-import { PROJECT_TYPES } from '@/lib/catalog';
+import { PROJECT_TYPES, typeHash } from '@/lib/catalog';
 
 const PAGE = 12;
 const matches = (p, q) => [p.title, p.client, p.summary, p.type, p.year, p.keywords].join(' ').toLowerCase().includes(q);
@@ -12,6 +12,10 @@ export default function ProjectBrowser({ projects }) {
   const [type, setType] = useState('All');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
+  useEffect(() => {
+    const fromLink = PROJECT_TYPES.find((t) => `#${typeHash(t)}` === window.location.hash);
+    if (fromLink) setType(fromLink);
+  }, []);
   const narrow = (set) => (value) => { set(value); setLimit(PAGE); };
   const q = query.trim().toLowerCase();
   const shown = projects.filter((p) => (type === 'All' || p.type === type) && (!q || matches(p, q)));
