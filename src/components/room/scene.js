@@ -199,7 +199,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onLost }) {
 
   // Entrance title and the door to room 2
   const title = new THREE.Mesh(arc(SCREEN.r, 5, 2.5), house(basic({
-    map: wallText(fontFamily, 'Kithnuwan Silva', 'Rooms and studios, Sri Lanka', '#ff9a82'), transparent: true, depthWrite: false,
+    map: wallText(fontFamily, 'Kithnuwan Silva', 'AV and broadcast systems, Sri Lanka', '#ff9a82'), transparent: true, depthWrite: false,
   })));
   scene.add(place(title, 0, 2.6));
   const doorStop = stops - 1;

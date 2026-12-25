@@ -40,7 +40,7 @@ export default async function Home() {
           <p className="up mb-3.5 text-xl font-semibold text-[#ff9a82]">AV and broadcast systems, Sri Lanka</p>
           <h1 className="up up2">Kithnuwan Silva</h1>
           <p className="up up3 mt-6 max-w-[460px] text-xl">
-            I build the rooms and studios where decisions are heard. Then I write down how they work.
+            I design, install and program the systems behind meetings, broadcasts and events. Then I write down how they work.
           </p>
           <div className="up up3 mt-8 flex flex-wrap gap-3.5">
             <a href="#projects" className="cta">Explore projects</a>
@@ -71,11 +71,11 @@ export default async function Home() {
       </section>
 
       <section id="about" className="band band-panel split">
-        <h2 className="d2 rise">20+ years on site, from cable to control room</h2>
+        <h2 className="d2 rise">20+ years making AV and broadcast systems work</h2>
         <div className="grid gap-5 rise">
-          <p className="text-[19px]">I started in 2003 installing and programming AV systems. Today I lead system integrations at Anscom Limited in Colombo.</p>
-          <p>300+ projects for clients including the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
-          <p>BSc (Hons) in Computer Networks and Security. Certified by Cisco (CCNA), Audinate (Dante Level 2), Biamp, Kramer, Yealink and Poly.</p>
+          <p className="text-[19px]">I started in 2003, installing and programming AV systems. Today I lead system integrations at Anscom Limited in Colombo.</p>
+          <p>I have worked on 300+ projects, for clients including the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
+          <p>I hold a BSc (Hons) in Computer Networks and Security, and I am certified by Cisco (CCNA), Audinate (Dante Level 2), Biamp, Kramer, Yealink and Poly.</p>
           <ul>
             {CAREER.map(([when, role, org]) => (
               <li key={when} className="flex flex-wrap gap-x-6 py-3.5 border-t border-[var(--border)]">

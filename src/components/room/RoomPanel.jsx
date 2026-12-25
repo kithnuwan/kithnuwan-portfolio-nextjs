@@ -78,7 +78,7 @@ export default function RoomPanel({ screens, start, rectOf, onMove, onClose }) {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href={s.href} className="cta">Read case study</Link>
-          <Link href="/#contact" className="cta-line">Discuss a similar room</Link>
+          <Link href="/#contact" className="cta-line">Discuss a similar project</Link>
         </div>
         <div className="flex gap-2 mt-auto">
           <button type="button" className="room-arrow" aria-label="Previous project" onClick={() => step(-1)}>←</button>

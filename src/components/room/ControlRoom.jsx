@@ -45,7 +45,7 @@ export default function ControlRoom({ screens }) {
       <header className="page-head band-head !mb-0">
         <div>
           <h1 className="d1 up">The control room</h1>
-          <p className="up up2 mt-5 max-w-xl text-xl">Six rooms I helped build, each on its own screen. Walk past them, or pick one below.</p>
+          <p className="up up2 mt-5 max-w-xl text-xl">Six AV and broadcast projects, each on its own screen. Walk past them, or pick one below.</p>
         </div>
         <button ref={enterRef} type="button" className="cta up up3" onClick={enter}>Enter the control room</button>
         <p role="status" className="w-full !max-w-none">{notice}</p>
