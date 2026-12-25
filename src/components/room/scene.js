@@ -466,6 +466,7 @@ export async function createRoom({ canvas, screens, onStop, onPick, onPhoto, onL
     path = [];
     path[0] = { x: tall ? 0 : 1.1, z: 0.9, yaw: tall ? 0 : -0.06, aim: 1.55 };
     path[1] = { x: -1.6, z: 1.9, yaw: 0.16, aim: 1.55 };
+    path[2] = { x: -1.3, z: 2.9, yaw: 0.34, aim: 1.6 };
     PLACES.forEach((p, i) => { path[stopOf(i)] = { x: p.x - Math.sin(p.yaw) * away, z: p.z - Math.cos(p.yaw) * away, yaw: p.yaw, aim: 1.72 }; });
     path[STUDIO_DOOR] = { x: DOOR.x, z: tall ? 6.4 : 5.2, yaw: -2 * TURN, aim: 1.75 };
     path[STUDIO_VIEW] = { x: DOOR.x + 0.7, z: -1.5, yaw: -2 * TURN - 0.12, aim: 1.6 };

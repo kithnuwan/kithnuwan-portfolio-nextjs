@@ -232,7 +232,7 @@ export default function ControlRoom({ screens, total, types }) {
           </div>
           <div className="me-hero" data-on={show(0)}>
             <h1>Kithnuwan Silva</h1>
-            <p>I design, install and program the systems behind meetings, broadcasts and events. Then I write down how they work.</p>
+            <p>I design, install and program the technology behind modern meeting rooms, broadcast environments and live events — turning complex AV requirements into seamless, reliable systems. From initial design and programming to commissioning and technical documentation, I make technology work as it should.</p>
             <a
               href="#projects"
               className="badge"
@@ -248,14 +248,18 @@ export default function ControlRoom({ screens, total, types }) {
           </div>
           <div className="me-about" id={walking ? undefined : 'about'} data-on={show(1)}>
             <h2>20+ years making AV and broadcast systems work</h2>
-            <p>I started in 2003, installing and programming AV systems. Today I lead system integrations at Anscom Limited in Colombo.</p>
-            <p>I am Sri Lanka&apos;s No. 1 presales engineer for meeting rooms, with more than 460 room solutions secured in the last two years.</p>
-            <p>My clients include the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
+            <p>With a career spanning over two decades, I began my journey in 2003, specialising in the installation, configuration and programming of professional Audiovisual (AV) systems. Today, I lead system integration initiatives at Anscom Limited, Colombo, Sri Lanka, delivering innovative, reliable and technology-driven AV solutions.</p>
+            <p>Recognised as one of Sri Lanka&apos;s leading Presales Engineers in Meeting Room and Collaboration Solutions, I have successfully contributed to securing more than 460 meeting room solutions over the past two years, demonstrating extensive expertise in solution design, technical consultancy, system integration and project delivery.</p>
+          </div>
+          <div className="me-about" data-on={show(2)}>
             <dl className="me-facts">
               <div><dt>years in AV</dt><dd>20+</dd></div>
               <div><dt>projects</dt><dd>300+</dd></div>
               <div><dt>rooms secured in two years</dt><dd>460+</dd></div>
             </dl>
+            <p>My professional experience spans enterprise meeting rooms, video conferencing, broadcast technologies, AV over IP, control systems and integrated collaboration environments.</p>
+            <p>Throughout my career, I have had the privilege of working with and delivering technology solutions for prestigious organisations, including the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
+            <p>My focus is on transforming complex technology requirements into practical, scalable and future-ready AV solutions that create meaningful value for organisations.</p>
           </div>
 
           <div className="walk-bar" id={walking ? undefined : 'projects'} data-on={walking ? stop >= FIRST : undefined}>

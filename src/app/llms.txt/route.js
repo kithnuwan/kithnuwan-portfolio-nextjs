@@ -23,7 +23,7 @@ export async function GET() {
 
   const body = `# Kithnuwan Silva – AV, Meeting Room & Broadcast Solutions in Sri Lanka
 
-> Kithnuwan Silva is a Senior AV & Broadcast Systems Consultant based in Colombo, Sri Lanka, and Head of System Integrations at Anscom Limited. Over 20+ years he has delivered 300+ audio-visual, unified communications and broadcast projects across Sri Lanka for government, banks, multinationals, universities and broadcasters. In the last two years he has secured more than 460 meeting room solutions.
+> Kithnuwan Silva is a Senior AV & Broadcast Systems Consultant based in Colombo, Sri Lanka, and Head of System Integrations at Anscom Limited. Over 20+ years he has delivered 300+ audio-visual, unified communications and broadcast projects across Sri Lanka for government, banks, multinationals, universities and broadcasters. He is recognised as one of Sri Lanka's leading presales engineers in meeting room and collaboration solutions, and has contributed to securing more than 460 meeting room solutions over the past two years.
 
 Specialities: Microsoft Teams Rooms and Zoom Rooms, boardroom and meeting room AV, video conferencing, video walls and digital signage, AV over IP, auditorium voice lift and camera tracking, smart classrooms, conference and delegate systems, court AV, broadcast studios, OB vans and parliamentary broadcasting.
 

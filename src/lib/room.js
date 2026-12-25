@@ -42,10 +42,10 @@ const screen = ({ photo, ...p }) => ({
 
 export const SCREENS = [...MEETING_ROOM, ...STUDIO].map(screen);
 
-// The stops of the walk, in order: hero, about, the meeting room screens, the studio door,
+// The stops of the walk, in order: hero, about in two parts, the meeting room screens, the studio door,
 // a look round the studio, the studio screens, and the door out.
 export const IN_MEETING = MEETING_ROOM.length;
-export const FIRST = 2;
+export const FIRST = 3;
 export const STUDIO_DOOR = FIRST + IN_MEETING;
 export const STUDIO_VIEW = STUDIO_DOOR + 1;
 export const WAY_OUT = STUDIO_VIEW + STUDIO.length + 1;
