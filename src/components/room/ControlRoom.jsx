@@ -210,7 +210,25 @@ export default function ControlRoom({ screens, total, types }) {
           <div className="walk-shade" aria-hidden="true" />
 
           <div className="me">
-            <img src="/assets/images/home/portrait.webp" alt="Kithnuwan Silva" width="446" height="953" fetchPriority="high" />
+            <svg className="me-ring" viewBox="-420 -420 840 840" aria-hidden="true">
+              <circle className="glow" r="366" />
+              <circle r="408" />
+              <circle r="318" />
+              <circle r="300" />
+              <circle className="ticks" r="382" pathLength="720" />
+              <circle className="dial" r="366" pathLength="720" />
+            </svg>
+            <img className="me-splash" src="/assets/images/home/splash.webp" alt="" width="480" height="375" />
+            <img
+              className="me-photo"
+              src="/assets/images/home/portrait.webp"
+              srcSet="/assets/images/home/portrait-760.webp 760w, /assets/images/home/portrait.webp 1362w"
+              sizes="(max-width: 760px) 100vw, 50vw"
+              alt="Kithnuwan Silva"
+              width="1362"
+              height="1155"
+              fetchPriority="high"
+            />
           </div>
           <div className="me-hero" data-on={show(0)}>
             <h1>Kithnuwan Silva</h1>
