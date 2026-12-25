@@ -255,7 +255,7 @@ export default function ControlRoom({ screens, total, types }) {
             <dl className="me-facts">
               <div><dt>years in AV</dt><dd>20+</dd></div>
               <div><dt>projects</dt><dd>300+</dd></div>
-              <div><dt>rooms secured in two years</dt><dd>460+</dd></div>
+              <div><dt>rooms won with my team in two years</dt><dd>460+</dd></div>
             </dl>
             <p>My professional experience spans enterprise meeting rooms, video conferencing, broadcast technologies, AV over IP, control systems and integrated collaboration environments.</p>
             <p>Throughout my career, I have had the privilege of working with and delivering technology solutions for prestigious organisations, including the Parliament of Sri Lanka, UNICEF, Unilever, People&apos;s Bank, MAS Holdings and IWMI.</p>
