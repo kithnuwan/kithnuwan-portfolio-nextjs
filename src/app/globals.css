@@ -530,7 +530,7 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
 .me-facts { display: flex; flex-wrap: wrap; gap: 18px clamp(26px, 3.4vw, 52px); margin-top: clamp(24px, 3vw, 38px); }
 .me-facts div { display: flex; flex-direction: column-reverse; }
 .me-facts dd { font: 800 clamp(36px, 4.2vw, 58px)/1.05 var(--font-display), Arial, sans-serif; letter-spacing: -0.03em; color: #ff7a5c; }
-.badge { position: relative; display: grid; place-items: center; width: 148px; height: 148px; border: 1px solid #55797c; border-radius: 50%; background: rgba(7, 20, 22, 0.5); transition: background-color 0.3s, color 0.3s; }
+.badge { flex: none; position: relative; display: grid; place-items: center; width: 148px; height: 148px; border: 1px solid #55797c; border-radius: 50%; background: rgba(7, 20, 22, 0.5); transition: background-color 0.3s, color 0.3s; }
 .badge svg { position: absolute; inset: 0; animation: spin 14s linear infinite; }
 .badge text { fill: currentColor; font: 600 16.5px var(--font-body, inherit); }
 .badge > span { font-size: 34px; line-height: 1; transition: transform 0.35s var(--ease); }
@@ -796,4 +796,10 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .curtain, .up, .show, .rise, .wave, .badge svg, .me > *, .me-hero > * { animation: none !important; }
+}
+
+/* Laptop windows with little height: keep the name clear of the menu and the badge on screen. */
+@media (min-width: 761px) and (max-height: 690px) {
+  .walk[data-mode="walk"] .me-hero h1 { font-size: min(8.6vw, 14.5vh); }
+  .walk[data-mode="walk"] .badge { width: 116px; height: 116px; }
 }
