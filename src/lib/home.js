@@ -37,13 +37,14 @@ export const SELECTED = [
   },
 ];
 
+// [name, case study, logo file in /assets/logos/clients, width, height, shown height]. Without a file the name is set in text.
 export const CLIENTS = [
   ['Parliament of Sri Lanka', study('parliament-main-chamber-broadcast')],
-  ['UNICEF', study('unicef-child-friendly-courts')],
+  ['UNICEF', study('unicef-child-friendly-courts'), 'unicef', 738, 177, 34],
   ["People's Bank", study('peoples-bank-tower')],
-  ['Unilever', study('unilever-meeting-rooms')],
-  ['MAS', study('mas-digital-product-creation-centre')],
-  ['IWMI', study('iwmi-multipurpose-room')],
+  ['Unilever', study('unilever-meeting-rooms'), 'unilever', 830, 226, 44],
+  ['MAS', study('mas-digital-product-creation-centre'), 'mas', 722, 188, 32],
+  ['IWMI', study('iwmi-multipurpose-room'), 'iwmi', 307, 94, 28],
 ];
 
 export const CAPABILITIES = [

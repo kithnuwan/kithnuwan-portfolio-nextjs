@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, AudioLines, ChevronDown, MonitorSpeaker, Presentation, RadioTower } from 'lucide-react';
+import Brands from '@/components/Brands';
 import CountUp from '@/components/home/CountUp';
 import Hero from '@/components/home/Hero';
 import { noteCard } from '@/lib/catalog';
@@ -82,8 +83,14 @@ export default async function Home() {
           <h2 id="clients-title" className="label">Selected clients &amp; project environments</h2>
           <p>Working across corporate, government, broadcast, education and development-sector environments.</p>
         </div>
-        <ul tabIndex={0} aria-label="Clients">
-          {CLIENTS.map(([name, href]) => <li key={name}><Link href={href}>{name}</Link></li>)}
+        <ul>
+          {CLIENTS.map(([name, href, logo, w, h, shown]) => (
+            <li key={name}>
+              <Link href={href}>
+                {logo ? <img src={`/assets/logos/clients/${logo}.webp`} alt={name} width={w} height={h} style={{ height: shown }} /> : name}
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -114,6 +121,8 @@ export default async function Home() {
           })}
         </div>
       </section>
+
+      <Brands />
 
       <section id="process" className="band band-panel">
         <div className="sec-head rise">
