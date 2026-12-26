@@ -25,6 +25,14 @@ export const metadata = {
   keywords: 'AV solutions Sri Lanka, meeting room solutions Sri Lanka, boardroom AV Sri Lanka, Microsoft Teams Rooms Sri Lanka, video conferencing Sri Lanka, broadcast solutions Sri Lanka, video wall Sri Lanka, AV consultant Sri Lanka, AV over IP, Q-SYS, Anscom Limited, Kithnuwan Silva',
   metadataBase: new URL(SITE_URL),
   authors: [{ name: 'Kithnuwan Silva', url: SITE_URL }],
+  // Plain files in /public. Give a changed icon a new name or version, because browsers hold on to old ones.
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48' },
+      { url: '/icons/ks-512.png', type: 'image/png', sizes: '512x512' },
+    ],
+    apple: { url: '/icons/ks-apple-180.png', sizes: '180x180' },
+  },
   openGraph: {
     siteName: 'Kithnuwan Silva',
     locale: 'en_US',
