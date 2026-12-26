@@ -2,35 +2,48 @@ import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { SOLUTIONS } from '@/lib/solutions';
 
-const CONTACTS = [
-  ['WhatsApp +94 777 046 928', 'https://wa.me/94777046928'],
-  ['Kithnuwan@gmail.com', 'mailto:Kithnuwan@gmail.com'],
-  ['LinkedIn', 'https://www.linkedin.com/in/kithnuwan-silva-70310310/'],
-  ['Download the solutions PDF', 'https://drive.google.com/file/d/177Z7aVVDH3tnKsN2hcSAffSgth3ITKWq/view?usp=sharing'],
-];
+const EMAIL = 'Kithnuwan@gmail.com';
+const WHATSAPP = 'https://wa.me/94777046928';
+const LINKEDIN = 'https://www.linkedin.com/in/kithnuwan-silva-70310310/';
+const PROFILE_PDF = 'https://drive.google.com/file/d/177Z7aVVDH3tnKsN2hcSAffSgth3ITKWq/view?usp=sharing';
+const LINKS = [['Home', '/'], ['Projects', '/projects'], ['Expertise', '/#expertise'], ['Insights', '/blog'], ['About', '/#about'], ['Contact', '#contact']];
+const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 
 // Contact band and footer, on every page.
 export default function SiteFooter() {
   return (
     <footer>
-      <section id="contact" className="contact band split">
-        <div className="rise">
-          <h2 className="d2">Planning a room or a studio?</h2>
-          <p className="mt-4 max-w-lg text-[19px]">Send the room type, the number of seats and your target date. I reply within 24 hours.</p>
-          <ul className="contact-links mt-8">
-            {CONTACTS.map(([label, href]) => (
-              <li key={href}>
-                <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
-              </li>
-            ))}
+      <section id="contact" className="contact band">
+        <div>
+          <p className="label">Start a conversation</p>
+          <h2 className="d2">Have a complex AV project? Let&apos;s engineer it.</h2>
+          <p>
+            Whether you are planning a new meeting environment, upgrading an existing AV system or developing a broadcast or
+            integrated technology project, I welcome a conversation about the requirements.
+          </p>
+          <p className="contact-direct">Prefer a direct conversation? Contact me by email or WhatsApp.</p>
+          <ul className="contact-links">
+            <li><span>Email</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+            <li><span>WhatsApp</span><a href={WHATSAPP} {...newTab}>+94 777 046 928</a></li>
+            <li><span>Brochure</span><a href={PROFILE_PDF} {...newTab}>Solutions PDF</a></li>
           </ul>
-          <p className="mt-3 text-[19px]">Colombo, Sri Lanka</p>
         </div>
         <ContactForm />
       </section>
       <div className="site-foot">
-        <span className="py-1.5 mr-auto">© {new Date().getFullYear()} Kithnuwan Silva</span>
-        {SOLUTIONS.map((s) => <Link key={s.slug} href={`/solutions/${s.slug}`}>{s.name}</Link>)}
+        <div>
+          <p className="foot-name">Kithnuwan Silva</p>
+          <p className="label">AV Systems Architect <i>|</i> AV integration <i>•</i> Broadcast <i>•</i> Collaboration</p>
+          <p>Designing and integrating technology for better communication, collaboration and production.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul>
+            {LINKS.map(([label, href]) => <li key={label}><Link href={href}>{label}</Link></li>)}
+            <li><a href={LINKEDIN} {...newTab}>LinkedIn</a></li>
+          </ul>
+          <ul>{SOLUTIONS.map((s) => <li key={s.slug}><Link href={`/solutions/${s.slug}`}>{s.name}</Link></li>)}</ul>
+        </nav>
+        <p className="foot-legal">© {new Date().getFullYear()} Kithnuwan Silva. All rights reserved.</p>
       </div>
     </footer>
   );

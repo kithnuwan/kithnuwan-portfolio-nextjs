@@ -68,6 +68,7 @@ export const noteCard = (p) => ({
   href: slugPath('/blog', p.fields.slug),
   title: p.fields.title,
   topic: postTopic(p.fields),
+  date: p.fields.publishDate || null,
   minutes: readMinutes(p.fields.contentText),
   summary: toDescription(
     p.fields.summary || p.fields.excerpt || richTextToPlain(p.fields.contentText, { bodyOnly: true }),

@@ -1,48 +1,49 @@
 import Script from 'next/script';
 import './globals.css';
-import { Inter, Schibsted_Grotesk } from 'next/font/google';
-import Curtain from '@/components/Curtain';
+import { IBM_Plex_Mono, Inter, Sora } from 'next/font/google';
 import Nav from '@/components/Nav';
 import SiteFooter from '@/components/SiteFooter';
 import FloatingCTA from '@/components/FloatingCTA';
 import { Analytics } from "@vercel/analytics/next";
 
-import { SITE_URL, PERSON_ID, DEFAULT_OG_IMAGE } from '@/lib/seo';
+import { SITE_URL, PERSON_ID, DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
 import { SOLUTIONS } from '@/lib/solutions';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const display = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-display' });
+const display = Sora({ subsets: ['latin'], variable: '--font-display' });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex' });
 
 // Site-wide defaults only. Each route sets its own canonical, title,
 // description and Open Graph in its own metadata / generateMetadata.
 export const metadata = {
   title: {
-    default: 'AV, Meeting Room & Broadcast Solutions in Sri Lanka | Kithnuwan Silva',
+    // Kept under 60 characters for search results; HOME_TITLE is the full version for social cards.
+    default: 'Kithnuwan Silva | AV Systems Architect in Sri Lanka',
     template: '%s | Kithnuwan Silva',
   },
-  description: 'AV & broadcast consultant in Sri Lanka with 20+ years and 300+ projects: Teams & Zoom meeting rooms, boardrooms, video walls, auditoriums and broadcast studios.',
+  description: HOME_DESCRIPTION,
   keywords: 'AV solutions Sri Lanka, meeting room solutions Sri Lanka, boardroom AV Sri Lanka, Microsoft Teams Rooms Sri Lanka, video conferencing Sri Lanka, broadcast solutions Sri Lanka, video wall Sri Lanka, AV consultant Sri Lanka, AV over IP, Q-SYS, Anscom Limited, Kithnuwan Silva',
   metadataBase: new URL(SITE_URL),
   authors: [{ name: 'Kithnuwan Silva', url: SITE_URL }],
   openGraph: {
     siteName: 'Kithnuwan Silva',
     locale: 'en_US',
-    title: 'AV, Meeting Room & Broadcast Solutions in Sri Lanka | Kithnuwan Silva',
-    description: 'Senior AV & Broadcast Systems Consultant — 20+ Years | 300+ Projects | Sri Lanka',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: 'website',
     images: [
       {
         url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: 'Kithnuwan Silva — Senior AV & Broadcast Systems Consultant',
+        alt: 'Kithnuwan Silva, AV Systems Architect',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AV, Meeting Room & Broadcast Solutions in Sri Lanka | Kithnuwan Silva',
-    description: 'Senior AV & Broadcast Systems Consultant — 20+ Years | 300+ Projects | Sri Lanka',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
 };
@@ -86,7 +87,7 @@ const jsonLd = {
         { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Dante Certification Level 2', recognizedBy: { '@type': 'Organization', name: 'Audinate' } },
         { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Biamp Certified', recognizedBy: { '@type': 'Organization', name: 'Biamp Systems' } },
         { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Poly Certified', recognizedBy: { '@type': 'Organization', name: 'Poly (HP)' } },
-        { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Kramer Certified Programmer', recognizedBy: { '@type': 'Organization', name: 'Kramer Electronics' } },
+        { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Kramer Control System Programming', recognizedBy: { '@type': 'Organization', name: 'Kramer Electronics' } },
         { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certification', name: 'Yealink Certified Expert', recognizedBy: { '@type': 'Organization', name: 'Yealink' } },
       ],
       knowsAbout: [
@@ -143,9 +144,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${display.variable}`}>
+    <html lang="en" className={`dark ${inter.variable} ${display.variable} ${mono.variable}`}>
       <head>
-        <meta name="theme-color" content="#0f272b" />
+        <meta name="theme-color" content="#0B1117" />
         {/* Project and blog images are served from Contentful's image CDN */}
         <link rel="preconnect" href="https://images.ctfassets.net" crossOrigin="" />
         <link rel="dns-prefetch" href="https://images.ctfassets.net" />
@@ -155,7 +156,6 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="antialiased">
-        <Curtain />
         <Nav />
         {children}
         <SiteFooter />

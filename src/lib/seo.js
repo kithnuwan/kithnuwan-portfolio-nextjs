@@ -1,5 +1,7 @@
 export const SITE_URL = 'https://kithnuwan.com';
 export const SITE_NAME = 'Kithnuwan Silva';
+export const HOME_TITLE = 'Kithnuwan Silva | AV Systems Architect | AV Integration, Broadcast & Collaboration';
+export const HOME_DESCRIPTION = 'Kithnuwan Silva is an AV systems professional with 20+ years of experience in AV integration, broadcast, collaboration, system design and programming in Sri Lanka.';
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const DEFAULT_OG_IMAGE = '/assets/images/og-default.jpg';
 

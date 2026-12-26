@@ -150,7 +150,7 @@ export default async function BlogPostPage({ params }) {
           {slug === 'what-is-voice-lift-system' && <VoiceLiftDemo headingLevel="h2" />}
           {documentToReactComponents(contentText, richTextOptions)}
           <aside aria-label="About the author" className="flex gap-5 items-center border-t border-[var(--border)] !mt-14 pt-7">
-            <img src="/assets/images/hero-portrait.webp" alt="" className="!w-16 !h-16 !rounded-full object-cover object-top flex-none bg-[#17373c]" />
+            <img src="/assets/images/home/portrait-blue-760.webp" alt="" className="!w-16 !h-16 !rounded-full object-cover object-top flex-none bg-[#17232e]" />
             <p className="text-base">
               <strong>Kithnuwan Silva</strong> is Head of System Integrations at Anscom Limited, with 20+ years designing AV, broadcast and unified
               communications systems across Sri Lanka. CCNA, Dante Level 2.
