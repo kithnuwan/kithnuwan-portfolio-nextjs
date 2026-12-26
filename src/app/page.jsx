@@ -161,8 +161,11 @@ export default async function Home() {
         </div>
         <div className="about-side">
           <figure>
-            <img src="/assets/images/room/mtv-stein.webp" width={960} height={600} alt="Production switcher and multiview screens in the MTV Stein Studio control room" loading="lazy" />
-            <figcaption>MTV Stein Studio HD upgrade, one of the control rooms I have worked on.</figcaption>
+            <img src="/assets/images/home/parliament-switcher.webp" width={1200} height={800} alt="Production switcher in the broadcast control room at the Parliament of Sri Lanka" loading="lazy" />
+            <figcaption>
+              Parliament of Sri Lanka, one of the control rooms I have worked on.{' '}
+              <Link href="/projects/parliament-main-chamber-broadcast">See the project</Link>
+            </figcaption>
           </figure>
           <h3 className="label">Career</h3>
           <ol className="career">

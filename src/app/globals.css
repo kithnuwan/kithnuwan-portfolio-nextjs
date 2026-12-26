@@ -597,6 +597,7 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
 .about-side { order: -1; }
 .about figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
 .about figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
+.about figcaption a { display: inline-block; padding: 4px 0; color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
 .about-side > h3 { margin-top: 36px; }
 .career li { display: grid; grid-template-columns: 116px 1fr; gap: 0 20px; padding: 15px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
 .career li:first-child { margin-top: 12px; }
