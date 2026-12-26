@@ -49,9 +49,7 @@ export default function Nav() {
   return (
     <header className="site-head" data-clear={pathname === '/' && atTop && !open}>
       <Link href="/" className="site-name" onClick={() => pathname === '/' && window.scrollTo(0, 0)}>
-        <svg viewBox="0 0 40 32" aria-hidden="true">
-          {[8, 18, 30, 14, 24, 10].map((h, i) => <rect key={i} x={2 + i * 6.6} y={16 - h / 2} width="2.6" height={h} rx="1.3" />)}
-        </svg>
+        <img src="/assets/images/ks-logo.webp" alt="" width={320} height={169} />
         <span>Kithnuwan Silva<small>AV Systems Architect</small></span>
       </Link>
       <nav id="site-nav" className="site-nav" aria-label="Main" data-open={open}>

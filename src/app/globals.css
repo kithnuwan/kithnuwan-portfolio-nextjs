@@ -477,7 +477,7 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
 .site-head { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; padding: 12px var(--pad); background: #0b1117; border-bottom: 1px solid var(--border); transition: background-color 0.3s, border-color 0.3s; }
 .site-head[data-clear="true"] { background: transparent; border-color: transparent; }
 .site-name { display: flex; align-items: center; gap: 12px; font: 700 17px/1.15 var(--font-display), Arial, sans-serif; text-transform: uppercase; white-space: nowrap; }
-.site-name svg { width: 40px; height: 32px; fill: var(--cyan); }
+.site-name img { width: auto; height: 42px; }
 .site-name small { display: block; margin-top: 3px; font: 400 11.5px/1.2 var(--font-plex), ui-monospace, monospace; letter-spacing: 0.05em; color: var(--cyan); }
 .site-nav { display: flex; gap: clamp(20px, 2.8vw, 40px); font-weight: 500; font-size: 15px; }
 .site-nav a { position: relative; padding: 12px 0; }
@@ -485,7 +485,7 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
 .site-nav a:hover::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
 .menu-btn { display: none; place-items: center; width: 46px; height: 46px; border: 1px solid #4a6377; border-radius: 6px; cursor: pointer; }
 .head-actions { display: flex; gap: 10px; }
-.head-actions .cta { min-height: 46px; padding: 0 20px; }
+.head-actions .cta { min-height: 46px; padding: 0 20px; white-space: nowrap; }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); min-height: min(calc(100svh - 84px), 720px); padding: 72px var(--pad) 0; background: linear-gradient(180deg, transparent 72%, #0b1117), radial-gradient(60% 80% at 78% 45%, #12283a, transparent 72%), #0b1117; }
@@ -824,15 +824,23 @@ h1, h2, h3, h4 { font-family: var(--font-display), Arial, sans-serif; letter-spa
   .career li { grid-template-columns: 1fr; }
   .quals dl { grid-template-columns: 1fr; }
   .site-name { font-size: 14px; gap: 9px; }
-  .site-name svg { width: 30px; height: 26px; }
+  .site-name img { height: 30px; }
   .site-name small { font-size: 10.5px; }
   .head-actions .cta { padding: 0 12px; font-size: 12.5px; }
   .site-head { gap: 8px; }
   .label { font-size: 12px; }
 }
-@media (max-width: 380px) {
-  .site-name svg { display: none; }
+@media (max-width: 480px) {
+  .site-name { gap: 10px; font-size: 14px; }
+  .site-name img { height: 38px; }
+  .site-name span { width: min-content; white-space: normal; }
+  .site-name small { display: none; }
 }
+/* Smallest phones: the logo alone, with the name still read out. */
+@media (max-width: 385px) {
+  .site-name span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .up, .show, .rise, .wave, .wire, .bars rect, .hero-wave, .hero-labels li, .steps::after, .steps li > span, .path li { animation: none !important; }
